@@ -8,6 +8,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getLocales } from "expo-localization";
 import { useFonts } from "expo-font";
 import { PlayfairDisplay_700Bold } from "@expo-google-fonts/playfair-display/700Bold";
+import { PlayfairDisplay_600SemiBold } from "@expo-google-fonts/playfair-display/600SemiBold";
+import { PlayfairDisplay_400Regular_Italic } from "@expo-google-fonts/playfair-display/400Regular_Italic";
 import { cihazDili, dilAyarla, type Dil } from "./src/dil";
 import { BOS_VERI, type Veri } from "./src/hesap";
 import { VARSAYILAN_TEMA, temaBul } from "./src/tema";
@@ -20,7 +22,7 @@ import { AnaEkran } from "./src/ekranlar/AnaEkran";
 type Durum = "yukleniyor" | "dil" | "giris" | "kurulum" | "ana";
 
 export default function App() {
-  useFonts({ PlayfairDisplay_700Bold }); // yüklenmezse sistem yazı tipiyle devam eder
+  useFonts({ PlayfairDisplay_700Bold, PlayfairDisplay_600SemiBold, PlayfairDisplay_400Regular_Italic }); // yüklenmezse sistem yazı tipiyle devam eder
   const [durum, setDurum] = useState<Durum>("yukleniyor");
   const [dil, setDil] = useState<Dil>("tr");
   const [tema, setTema] = useState(VARSAYILAN_TEMA);

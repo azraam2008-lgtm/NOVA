@@ -1,9 +1,10 @@
 // AnaEkran.tsx - Sekmeli çerçeve
-// Altta adı yazan dört sekme ve ortada tek "Ekle" düğmesi. Sağ altta Nova balonu.
+// Altta yüzen buzlu cam çubuk: dört sekme ve ortada tek "Ekle" (tarama) düğmesi. Sağ altta Nova balonu.
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BlurView } from "expo-blur";
 import { aktifDil, t, type Dil } from "../dil";
 import { bugunMetni, gunToplami, hedefHesapla, yas, type Kayit, type Veri } from "../hesap";
 import { R, temali } from "../bilesenler";
@@ -23,7 +24,8 @@ const SEKMELER: { k: Sekme; ad: string; ikon: keyof typeof Ionicons.glyphMap; ik
   { k: "antrenman", ad: "Antrenman", ikon: "barbell-outline", ikonDolu: "barbell" },
   { k: "profil", ad: "Profil", ikon: "person-circle-outline", ikonDolu: "person-circle" },
 ];
-const CUBUK = 64;
+const CUBUK = 66;
+const CUBUK_ALT = 10; // çubuğun ekranın altından boşluğu
 
 export function AnaEkran(p: {
   kullanici: string; veri: Veri; guncelle: (f: (v: Veri) => Veri) => Promise<void>; cikis: () => void;
@@ -32,6 +34,8 @@ export function AnaEkran(p: {
   const ic = useSafeAreaInsets();
   const [sekme, setSekme] = useState<Sekme>("bugun");
   const [ekleAcik, setEkleAcik] = useState(false);
+  const [ekleOgun, setEkleOgun] = useState<string | undefined>(undefined);
+  const ekleAc = (ogun?: string) => { setEkleOgun(ogun); setEkleAcik(true); };
   const tarih = bugunMetni();
   const pr = p.veri.profil;
   const hedef = Math.round(gunHedefi(pr, tarih).hedef);
@@ -48,7 +52,7 @@ export function AnaEkran(p: {
   ].join("\n"), [pr, gun.kalori, gun.protein, hedef]);
 
   const ekle = (kayitlar: Kayit[]) => p.guncelle((v) => ({ ...v, gunluk_kayitlar: [...v.gunluk_kayitlar, ...kayitlar] }));
-  const altBosluk = CUBUK + ic.bottom;
+  const altBosluk = CUBUK + CUBUK_ALT + ic.bottom;
 
   const sekmeDugmesi = (x: (typeof SEKMELER)[0]) => {
     const secili = sekme === x.k;
@@ -64,26 +68,28 @@ export function AnaEkran(p: {
   return (
     <View style={{ flex: 1 }} testID="ana-ekran">
       <ScrollView key={sekme} contentContainerStyle={{ padding: 20, paddingTop: ic.top + 14, paddingBottom: altBosluk + 90 }} keyboardShouldPersistTaps="handled">
-        {sekme === "bugun" && <BugunSayfasi veri={p.veri} tarih={tarih} hedef={hedef} guncelle={p.guncelle} dengeTetik={dengeTetik} adimDurumu={adimDurumu} />}
+        {sekme === "bugun" && <BugunSayfasi veri={p.veri} tarih={tarih} hedef={hedef} guncelle={p.guncelle} dengeTetik={dengeTetik} adimDurumu={adimDurumu} ogunEkle={ekleAc} />}
         {sekme === "gelisim" && <GelisimSayfasi veri={p.veri} hedef={hedef} guncelle={p.guncelle} />}
         {sekme === "antrenman" && <AntrenmanSayfasi veri={p.veri} tarih={tarih} guncelle={p.guncelle} adimDurumu={adimDurumu} />}
         {sekme === "profil" && <ProfilSayfasi veri={p.veri} kullanici={p.kullanici} temaSec={p.temaDegistir}
           dilSec={p.dilDegistir} cikis={p.cikis} guncelle={p.guncelle} />}
       </ScrollView>
 
-      <View style={[s.cubuk, { paddingBottom: ic.bottom, height: altBosluk }]}>
+      <View style={[s.cubuk, { bottom: CUBUK_ALT + ic.bottom }]}>
+        <BlurView intensity={40} tint={R.acik ? "light" : "dark"} style={[StyleSheet.absoluteFill, { borderRadius: CUBUK / 2, overflow: "hidden" }]} />
+        <View style={[StyleSheet.absoluteFill, s.cubukZemin]} />
         {SEKMELER.slice(0, 2).map(sekmeDugmesi)}
         <View style={s.sekme}>
-          <Pressable testID="ekle-dugmesi" onPress={() => setEkleAcik(true)} accessibilityRole="button" accessibilityLabel={t("Ekle")}
+          <Pressable testID="ekle-dugmesi" onPress={() => ekleAc()} accessibilityRole="button" accessibilityLabel={t("Ekle")}
             style={({ pressed }) => [s.ekle, pressed && { transform: [{ scale: 0.95 }] }]}>
-            <Ionicons name="add" size={32} color="#fff" />
+            <Ionicons name="scan-outline" size={28} color="#fff" />
           </Pressable>
         </View>
         {SEKMELER.slice(2).map(sekmeDugmesi)}
       </View>
 
-      <AsistanBalonu baglam={baglam} altBosluk={CUBUK + 14} dengeAc={() => { setSekme("bugun"); setDengeTetik((x) => x + 1); }} />
-      <EklePaneli acik={ekleAcik} kapat={() => setEkleAcik(false)} profil={pr} tarih={tarih} baglam={baglam} kullanici={p.kullanici}
+      <AsistanBalonu baglam={baglam} altBosluk={CUBUK + CUBUK_ALT + 14} dengeAc={() => { setSekme("bugun"); setDengeTetik((x) => x + 1); }} />
+      <EklePaneli acik={ekleAcik} kapat={() => setEkleAcik(false)} baslangicOgun={ekleOgun} profil={pr} tarih={tarih} baglam={baglam} kullanici={p.kullanici}
         ekle={async (k) => { await ekle(k); setSekme("bugun"); }} />
     </View>
   );
@@ -91,13 +97,14 @@ export function AnaEkran(p: {
 
 const s = temali(() => StyleSheet.create({
   cubuk: {
-    position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", alignItems: "flex-start", paddingTop: 6,
-    backgroundColor: R.panel, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: R.cizgi,
+    position: "absolute", left: 14, right: 14, height: CUBUK, borderRadius: CUBUK / 2, flexDirection: "row", alignItems: "center",
+    paddingHorizontal: 6, shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8,
   },
+  cubukZemin: { borderRadius: CUBUK / 2, backgroundColor: R.acik ? "rgba(255,255,255,0.78)" : "rgba(15,15,15,0.66)", borderWidth: 1, borderColor: R.camKenar },
   sekme: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 52 },
   sekmeYazi: { fontSize: 11 },
   ekle: {
-    width: 58, height: 58, borderRadius: 29, backgroundColor: R.vurgu, alignItems: "center", justifyContent: "center", marginTop: -22,
+    width: 60, height: 60, borderRadius: 30, backgroundColor: R.vurgu, alignItems: "center", justifyContent: "center", marginTop: -26,
     borderWidth: 3, borderColor: R.panel, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6,
   },
 }));
