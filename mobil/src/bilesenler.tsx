@@ -17,6 +17,11 @@ function paletKur(ad: string) {
     perde: x.perde,
     zemin: x.zemin,
     kart: x.kart,
+    // Buzlu cam kartın zemini: aynı renk, daha saydam; arkadaki tema fotoğrafı bulanık görünür
+    cam: opak(x.kart, x.acik ? 0.62 : 0.5),
+    camKenar: x.acik ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.16)",
+    // Öğün satırlarındaki harf kutuları (sırasıyla kahvaltı, öğle, akşam, ara öğün, beşinci öğün)
+    ogunRenkleri: ["#E8A33D", "#3E9C6B", "#4C6FA8", "#A0567A", "#5A8F9C"],
     panel: opak(x.kart, 1), // alt çubuk ve açılır paneller: arkadaki yazı görünmesin
     murekkep: x.yazi,
     ikincil: saydam(x.yazi, 0.78),
@@ -84,8 +89,36 @@ export function SayfaBasligi(p: { baslik: string; alt?: string; sag?: React.Reac
   );
 }
 
+/** Buzlu cam kart: tema fotoğrafı arkasından bulanık görünür */
 export function Kart(p: { children: React.ReactNode; s?: ViewStyle; testID?: string }) {
-  return <View testID={p.testID} style={[st.kart, p.s]}>{p.children}</View>;
+  return (
+    <View testID={p.testID} style={[st.kart, p.s]}>
+      <BlurView intensity={30} tint={R.acik ? "light" : "dark"} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: R.cam }]} />
+      {p.children}
+    </View>
+  );
+}
+
+/** Ortası serbest ilerleme halkası */
+export function HalkaIc(p: { oran: number; renk: string; boyut: number; kalinlik: number; children?: React.ReactNode }) {
+  const { boyut, kalinlik } = p;
+  const r = (boyut - kalinlik) / 2;
+  const cevre = 2 * Math.PI * r;
+  const o = Math.max(0, Math.min(1, p.oran || 0));
+  return (
+    <View style={{ width: boyut, height: boyut, alignItems: "center", justifyContent: "center" }}>
+      <Svg width={boyut} height={boyut} style={{ position: "absolute" }}>
+        <Circle cx={boyut / 2} cy={boyut / 2} r={r} stroke={R.cizgi} strokeWidth={kalinlik} fill="none" />
+        {o > 0 && (
+          <Circle cx={boyut / 2} cy={boyut / 2} r={r} stroke={p.renk} strokeWidth={kalinlik} fill="none"
+            strokeLinecap="round" strokeDasharray={`${cevre} ${cevre}`} strokeDashoffset={cevre * (1 - o)}
+            transform={`rotate(-90 ${boyut / 2} ${boyut / 2})`} />
+        )}
+      </Svg>
+      {p.children}
+    </View>
+  );
 }
 
 export function Dugme(p: {
@@ -212,7 +245,7 @@ const st = temali(() => StyleSheet.create({
   alt: { fontSize: 13, fontWeight: "600", color: R.ikincil },
   soluk: { fontSize: 13, color: R.soluk, lineHeight: 18 },
   normal: { fontSize: 16, color: R.murekkep, lineHeight: 22 },
-  kart: { backgroundColor: R.kart, borderRadius: 24, padding: 20, marginBottom: 14, borderWidth: 1, borderColor: R.acik ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.14)" },
+  kart: { borderRadius: 24, padding: 20, marginBottom: 14, borderWidth: 1, borderColor: R.camKenar, overflow: "hidden" },
   dugme: { minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
   d_ana: { backgroundColor: R.vurgu },
   d_ikincil: { backgroundColor: R.vurguAcik },

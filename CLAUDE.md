@@ -54,7 +54,8 @@ Expo SDK 58, React Native 0.88, React 19, TypeScript. Paket adı `app.nova.track
 
 ```
 App.tsx                      Akış: yukleniyor -> dil -> giris -> kurulum -> ana
-src/bilesenler.tsx           Ortak bileşenler (Yazi, Kart, Dugme, Girdi, Cip, Secenek, Cubuk...) ve tema paleti R
+src/bilesenler.tsx           Ortak bileşenler (Yazi, Kart, Dugme, Girdi, Cip, Secenek, Cubuk, HalkaIc, CamKart...) ve tema paleti R.
+                             Kart buzlu camdır (expo-blur): tema fotoğrafı arkasından görünür
 src/tema.ts                  Altı tema, arka plan görselleri assets/arkaplan/*.jpg
 src/dil.ts                   Çeviriler: anahtar Türkçe metin, değer [en, de, es, fr, ar]. t() ve yer tutuculu tf()
 src/hesap.ts                 Profil/Kayıt tipleri, hedef kalori formülü (siteyle aynı), öğünler
@@ -73,6 +74,7 @@ Kurallar:
 - Tema değişince StyleSheet'ler `temali()` ile yeniden kurulur; renkleri doğrudan yazma, `R.*` kullan.
 - `Arkaplan` bileşenine `key` verme: tema değişince ağaç baştan kurulur ve kurulum adımı başa döner.
 - Veri biçimi siteyle ortak (`kullanici_verileri` tablosunda `gunluk_kayitlar`, `aktivite_loglari`, `profil`). Alan adlarını değiştirme; site aynı satırı okuyor. Kayıt alanları: `Tarih, Öğün, Tarif, Kalori, Protein, Karbonhidrat, Yağ` ve mikro besinler (`"Kalsiyum (mg)"` gibi).
+- Görsel dil (Azra onayladı): buzlu cam kartlar, başlıklarda Playfair Display (`PlayfairDisplay_600SemiBold`, italik için `PlayfairDisplay_400Regular_Italic`), yüzen alt çubuk, ortada tarama düğmesi. Pastel dolu kutular kullanılmıyor.
 - Kaçamak dengeleme (`profil.dengeleme`) şimdilik yalnızca telefonda; site o günlerde normal hedefi gösteriyor.
 - Yerel paket eklerken sürümü `node_modules/expo/bundledNativeModules.json`'dan al (Expo Go ile uyumlu olan o); `npx expo install` bu ortamda Expo sunucusuna ulaşamıyor.
 - Deneme kipinde değişiklik tarayıcıya yansımıyorsa sunucuyu `--clear` ile yeniden başlat.

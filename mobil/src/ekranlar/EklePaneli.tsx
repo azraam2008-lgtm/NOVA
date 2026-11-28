@@ -48,6 +48,8 @@ function YemekSatiri(p: { y: SiteYemek; bas: () => void; sag?: React.ReactNode; 
 
 export function EklePaneli(p: {
   acik: boolean; kapat: () => void; profil: Profil; tarih: string; baglam: string; kullanici: string;
+  /** Bugün ekranında bir öğünün + düğmesiyle açıldıysa o öğün seçili gelir */
+  baslangicOgun?: string;
   ekle: (kayitlar: Kayit[]) => Promise<void>;
 }) {
   const ic = useSafeAreaInsets();
@@ -76,7 +78,7 @@ export function EklePaneli(p: {
       setKayitli({ favori, kendi });
     } catch { /* bağlantı yoksa liste boş kalır */ }
   };
-  useEffect(() => { if (p.acik) { yukle(); setOgun(varsayilanOgun(p.profil)); } }, [p.acik]);
+  useEffect(() => { if (p.acik) { yukle(); setOgun(p.baslangicOgun ?? varsayilanOgun(p.profil)); } }, [p.acik]);
 
   const sifirla = () => {
     setKip("menu"); setSorgu(""); setSecilen(null); setAnlatim(""); setTahmin(null); setVarsayim(""); setFoto(null);
