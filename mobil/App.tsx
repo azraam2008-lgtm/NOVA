@@ -77,6 +77,13 @@ export default function App() {
     setKullanici(null); setVeri(BOS_VERI()); setDurum("giris");
   };
 
+  // Hesap silinince giriş ekranına dönülür; cihazdaki dil ve tema tercihi kalır
+  const hesabiSil = async () => {
+    const r = await arka.hesapSil(kullanici ?? "");
+    if (r.tamam) { setKullanici(null); setVeri(BOS_VERI()); setDurum("giris"); }
+    return r;
+  };
+
   let ekran: React.ReactNode;
   if (durum === "yukleniyor") ekran = <View style={{ flex: 1, justifyContent: "center" }}><ActivityIndicator color={R.murekkep} /></View>;
   else if (durum === "dil") ekran = <DilEkrani secili={dil} sec={dilSec} devam={() => setDurum("giris")} />;
@@ -86,7 +93,7 @@ export default function App() {
       bitti={async (p) => { await guncelle((v) => ({ ...v, profil: { ...v.profil, ...p } })); setDurum("ana"); }} />
   );
   else ekran = (
-    <AnaEkran kullanici={kullanici!} veri={veri} guncelle={guncelle} cikis={cikis}
+    <AnaEkran kullanici={kullanici!} veri={veri} guncelle={guncelle} cikis={cikis} hesabiSil={hesabiSil}
       dilDegistir={(d) => { dilSec(d); guncelle((v) => ({ ...v, profil: { ...v.profil, dil: d } })); }}
       temaDegistir={(ad) => { temaSec(ad); guncelle((v) => ({ ...v, profil: { ...v.profil, tema: ad } })); }} />
   );

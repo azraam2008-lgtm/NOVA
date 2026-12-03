@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova - Destek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f2ee;--ink:#1b1b1b;--soft:#5c5c5c;--line:#dcd8cf;--chip:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--ink:#f0f0f0;--soft:#a8a8a8;--line:#2e2e2e;--chip:#1e1e1e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px max(5vw,16px) 64px}
+h1{font:600 clamp(40px,8vw,60px)/1.05 "Playfair Display",Georgia,serif;margin:0 0 8px;letter-spacing:.06em}
+h2{font-size:18px;margin:28px 0 6px}
+.alt{color:var(--soft);margin:0 0 24px;font-size:18px}
+.diller{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.diller button{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.diller button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+a{color:inherit}
+[dir=rtl] h2,[dir=rtl] p{text-align:right}
+</style>
+</head>
+<body>
+<main>
+  <h1>NOVA</h1>
+  <p class="alt" id="alt"></p>
+  <div class="diller" id="diller"></div>
+  <div id="icerik"></div>
+</main>
+<script>
+// Destek sayfası (App Store "Support URL"). ILETISIM, gizlilik.html'deki ile aynı olmalı.
+const ILETISIM = "";
+const DILLER = [["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["fr", "Français"], ["ar", "العربية"]];
+const M = {
+ tr: { alt: "Kalori, su, adım ve kilonu sade ve nazik bir şekilde takip et.", b: [
+  ["Nova nedir?", "Nova ücretsiz bir beslenme ve hareket takip uygulamasıdır: kalori ve makrolar, su, adım, egzersiz, kilo gelişimi ve yapay zeka ile öğün ekleme (fotoğraf, ses, yazı). Altı dilde ve dünyanın her yerinde kullanılabilir."],
+  ["Hesabımı nasıl silerim?", "Uygulamada Profil sekmesinin en altında Hesabımı sil düğmesi vardır. Hesabın ve bütün kayıtların hemen ve kalıcı olarak silinir."],
+  ["Gizlilik", 'Hangi bilgileri neden kullandığımızı <a href="gizlilik.html#tr">gizlilik politikasında</a> anlattık.'],
+  ["Sağlık uyarısı", "Nova tıbbi tavsiye vermez. Hesaplamalar tahmindir; bir sağlık sorunun varsa doktoruna ya da diyetisyenine danış."]], iletisim: "İletişim: " },
+ en: { alt: "Track calories, water, steps and weight in a simple, kind way.", b: [
+  ["What is Nova?", "Nova is a free nutrition and activity tracker: calories and macros, water, steps, exercise, weight progress and AI meal logging (photo, voice, text). It is available in six languages and works anywhere in the world."],
+  ["How do I delete my account?", "In the app, open the Profile tab and tap Delete my account at the bottom. Your account and all of your records are deleted immediately and permanently."],
+  ["Privacy", 'Our <a href="gizlilik.html#en">privacy policy</a> explains what information we use and why.'],
+  ["Health notice", "Nova does not give medical advice. Calculations are estimates; if you have a health condition, talk to your doctor or dietitian."]], iletisim: "Contact: " },
+ de: { alt: "Verfolge Kalorien, Wasser, Schritte und Gewicht einfach und freundlich.", b: [
+  ["Was ist Nova?", "Nova ist ein kostenloser Ernährungs- und Aktivitätstracker: Kalorien und Makros, Wasser, Schritte, Bewegung, Gewichtsverlauf und Mahlzeiten mit KI erfassen (Foto, Sprache, Text). Verfügbar in sechs Sprachen und überall auf der Welt nutzbar."],
+  ["Wie lösche ich mein Konto?", "Öffne in der App den Tab Profil und tippe ganz unten auf Mein Konto löschen. Dein Konto und alle Einträge werden sofort und dauerhaft gelöscht."],
+  ["Datenschutz", 'Unsere <a href="gizlilik.html#de">Datenschutzerklärung</a> erklärt, welche Daten wir wofür nutzen.'],
+  ["Gesundheitshinweis", "Nova gibt keine medizinischen Ratschläge. Die Berechnungen sind Schätzungen; bei gesundheitlichen Problemen sprich mit deiner Ärztin, deinem Arzt oder deiner Ernährungsberatung."]], iletisim: "Kontakt: " },
+ es: { alt: "Sigue tus calorías, agua, pasos y peso de forma sencilla y amable.", b: [
+  ["¿Qué es Nova?", "Nova es una aplicación gratuita de nutrición y actividad: calorías y macros, agua, pasos, ejercicio, evolución del peso y registro de comidas con IA (foto, voz, texto). Está disponible en seis idiomas y funciona en todo el mundo."],
+  ["¿Cómo elimino mi cuenta?", "En la aplicación, abre la pestaña Perfil y toca Eliminar mi cuenta al final. Tu cuenta y todos tus registros se eliminan al instante y de forma permanente."],
+  ["Privacidad", 'Nuestra <a href="gizlilik.html#es">política de privacidad</a> explica qué información usamos y por qué.'],
+  ["Aviso de salud", "Nova no da consejo médico. Los cálculos son estimaciones; si tienes un problema de salud, consulta con tu médico o dietista."]], iletisim: "Contacto: " },
+ fr: { alt: "Suis tes calories, ton eau, tes pas et ton poids, simplement et avec bienveillance.", b: [
+  ["Qu'est-ce que Nova ?", "Nova est une application gratuite de suivi de l'alimentation et de l'activité : calories et macros, eau, pas, exercice, évolution du poids et ajout de repas par IA (photo, voix, texte). Elle existe en six langues et fonctionne partout dans le monde."],
+  ["Comment supprimer mon compte ?", "Dans l'application, ouvre l'onglet Profil et touche Supprimer mon compte tout en bas. Ton compte et toutes tes données sont supprimés immédiatement et définitivement."],
+  ["Confidentialité", 'Notre <a href="gizlilik.html#fr">politique de confidentialité</a> explique quelles informations nous utilisons et pourquoi.'],
+  ["Avertissement santé", "Nova ne donne pas de conseil médical. Les calculs sont des estimations ; si tu as un problème de santé, parles-en à ton médecin ou à ton diététicien."]], iletisim: "Contact : " },
+ ar: { alt: "تابع السعرات والماء والخطوات والوزن بطريقة بسيطة ولطيفة.", b: [
+  ["ما هو Nova؟", "Nova تطبيق مجاني لمتابعة التغذية والنشاط: السعرات والعناصر الغذائية الكبرى، والماء، والخطوات، والتمارين، وتطور الوزن، وإضافة الوجبات بالذكاء الاصطناعي (صورة أو صوت أو نص). متاح بست لغات ويعمل في أي مكان في العالم."],
+  ["كيف أحذف حسابي؟", "في التطبيق، افتح تبويب الملف الشخصي واضغط على حذف حسابي في الأسفل. يُحذف حسابك وكل سجلاتك فورًا ونهائيًا."],
+  ["الخصوصية", 'توضح <a href="gizlilik.html#ar">سياسة الخصوصية</a> ما المعلومات التي نستخدمها ولماذا.'],
+  ["تنبيه صحي", "لا يقدم Nova نصائح طبية. الحسابات تقديرات؛ إذا كانت لديك مشكلة صحية فاستشر طبيبك أو اختصاصي التغذية."]], iletisim: "للتواصل: " }
+};
+function goster(dil) {
+  if (!M[dil]) dil = "en";
+  document.documentElement.lang = dil;
+  document.documentElement.dir = dil === "ar" ? "rtl" : "ltr";
+  document.getElementById("alt").textContent = M[dil].alt;
+  let h = M[dil].b.map(([b, m]) => "<h2>" + b + "</h2><p>" + m + "</p>").join("");
+  if (ILETISIM) h += '<p>' + M[dil].iletisim + '<a href="mailto:' + ILETISIM + '">' + ILETISIM + "</a></p>";
+  document.getElementById("icerik").innerHTML = h;
+  document.querySelectorAll("#diller button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.d === dil));
+  if (location.hash !== "#" + dil) history.replaceState(null, "", "#" + dil);
+}
+document.getElementById("diller").innerHTML = DILLER.map(([k, a]) => '<button data-d="' + k + '" aria-pressed="false">' + a + "</button>").join("");
+document.getElementById("diller").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) goster(b.dataset.d); });
+const istenen = location.hash.slice(1) || (navigator.language || "en").slice(0, 2).toLowerCase();
+goster(M[istenen] ? istenen : "en");
+window.addEventListener("hashchange", () => goster(location.hash.slice(1)));
+</script>
+</body>
+</html>

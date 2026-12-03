@@ -13,6 +13,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { BOS_VERI, type Veri } from "./hesap";
 
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || "https://klncgexnykfwzpcrijrt.supabase.co";
+/** Gizlilik politikası ve destek sayfası: depodaki docs/ klasörü, GitHub Pages ile yayında */
+export const GIZLILIK_URL = "https://azraam2008-lgtm.github.io/NOVA/gizlilik.html";
 const ACIK_ANAHTAR = process.env.EXPO_PUBLIC_SUPABASE_KEY || "";
 const SAHTE = process.env.EXPO_PUBLIC_SAHTE === "1";
 
@@ -44,6 +46,8 @@ export interface Arka {
   paylasimOlustur(veri: unknown, gecerlilikGun: number): Promise<Sonuc<string>>;
   paylasimSayisi(kullanici: string): Promise<number>;
   paylasimlariIptal(kullanici: string): Promise<boolean>;
+  /** Hesabı ve bütün kayıtları kalıcı olarak siler (Apple: uygulama içinden hesap silme) */
+  hesapSil(kullanici: string): Promise<Sonuc>;
 }
 
 // ------------------------------------------------------------------ gerçek
@@ -102,6 +106,13 @@ class SupabaseArka implements Arka {
   }
   async cikis() {
     await this.db.auth.signOut();
+  }
+  async hesapSil(_k: string): Promise<Sonuc> {
+    const { data } = await this.db.auth.getSession();
+    const r = await this.fonksiyon("hesap-sil", { onay: "SIL" }, data.session?.access_token);
+    if (r.durum !== 200) return { tamam: false, hata: r.govde.hata ?? (r.durum === 0 ? "baglanti" : `http_${r.durum}`) };
+    try { await this.db.auth.signOut({ scope: "local" }); } catch { /* hesap zaten yok */ }
+    return { tamam: true, deger: undefined };
   }
   async oku(kullanici: string): Promise<Veri> {
     const { data, error } = await this.db.from("kullanici_verileri").select("data").eq("username", kullanici).limit(1);
@@ -184,6 +195,10 @@ class SahteArka implements Arka {
     return { tamam: true, deger: ad };
   }
   async cikis() { const d = await this.durum(); d.oturum = null; await this.yaz(d); }
+  async hesapSil(k: string): Promise<Sonuc> {
+    const d = await this.durum(); delete d.hesaplar[k]; d.oturum = null; await this.yaz(d);
+    return { tamam: true, deger: undefined };
+  }
   async oku(k: string) { return (await this.durum()).hesaplar[k]?.veri ?? BOS_VERI(); }
   async guncelle(k: string, f: (v: Veri) => Veri) {
     const d = await this.durum();
