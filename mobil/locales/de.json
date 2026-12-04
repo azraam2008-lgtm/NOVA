@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Nova nutzt die Kamera, um Barcodes von Produkten zu scannen und Kalorien anhand von Fotos deiner Mahlzeiten zu schätzen.",
+    "NSPhotoLibraryUsageDescription": "Nova nutzt das Essensfoto, das du auswählst, um die Kalorien zu schätzen.",
+    "NSMicrophoneUsageDescription": "Nova hört zu, wenn du deine Mahlzeit per Sprache beschreibst. Aufgenommen wird nur, wenn du es startest.",
+    "NSMotionUsageDescription": "Nova nutzt Bewegungsdaten, um deine täglichen Schritte und deinen Energieverbrauch zu zeigen."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "يستخدم Nova الكاميرا لمسح باركود المنتجات وتقدير السعرات من صور وجباتك.",
+    "NSPhotoLibraryUsageDescription": "يستخدم Nova صورة الوجبة التي تختارها لتقدير السعرات.",
+    "NSMicrophoneUsageDescription": "يستمع Nova إليك عندما تصف وجبتك بصوتك، ولا يتم التسجيل إلا عندما تبدأه أنت.",
+    "NSMotionUsageDescription": "يستخدم Nova بيانات الحركة لعرض خطواتك اليومية والطاقة التي تحرقها."
+  }
+}

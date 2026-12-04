@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Nova usa la cámara para escanear códigos de barras de productos y estimar las calorías a partir de fotos de tus comidas.",
+    "NSPhotoLibraryUsageDescription": "Nova usa la foto de comida que elijas para estimar las calorías.",
+    "NSMicrophoneUsageDescription": "Nova te escucha cuando describes tu comida por voz. Solo se graba cuando tú lo inicias.",
+    "NSMotionUsageDescription": "Nova usa los datos de movimiento para mostrar tus pasos diarios y la energía que gastas."
+  }
+}
