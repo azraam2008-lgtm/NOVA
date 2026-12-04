@@ -7,8 +7,12 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "app.nova.tracker"
+      "supportsTablet": false,
+      "bundleIdentifier": "app.nova.tracker",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -30,7 +34,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Nova scans product barcodes and photographs your meals to estimate calories.",
+          "cameraPermission": "Nova uses the camera to scan product barcodes and to estimate calories from photos of your meals.",
           "recordAudioAndroid": false
         }
       ],
@@ -38,24 +42,32 @@
         "expo-image-picker",
         {
           "photosPermission": "Nova uses the meal photo you choose to estimate calories.",
-          "cameraPermission": "Nova photographs your meals and nutrition labels to estimate calories."
+          "cameraPermission": "Nova uses the camera to scan product barcodes and to estimate calories from photos of your meals."
         }
       ],
       "expo-sharing",
       [
         "expo-sensors",
         {
-          "motionPermission": "Nova counts your daily steps to show how much energy you burned."
+          "motionPermission": "Nova uses motion data to show your daily steps and the energy you burn."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "Nova listens when you describe your meal so it can estimate calories."
+          "microphonePermission": "Nova listens when you describe your meal by voice. Recording happens only when you start it."
         }
       ]
     ],
     "scheme": "nova",
-    "runtimeVersion": "exposdk:58.0.0"
+    "runtimeVersion": "exposdk:58.0.0",
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json",
+      "de": "./locales/de.json",
+      "es": "./locales/es.json",
+      "fr": "./locales/fr.json",
+      "ar": "./locales/ar.json"
+    }
   }
 }

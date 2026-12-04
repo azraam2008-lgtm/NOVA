@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Nova, paketli ürünlerin barkodunu okumak ve yemeğinin fotoğrafından kaloriyi tahmin etmek için kamerayı kullanır.",
+    "NSPhotoLibraryUsageDescription": "Nova, seçtiğin yemek fotoğrafından kaloriyi tahmin etmek için fotoğraflarına erişir.",
+    "NSMicrophoneUsageDescription": "Nova, ne yediğini sesle anlattığında seni dinler. Kayıt yalnızca sen başlattığında yapılır.",
+    "NSMotionUsageDescription": "Nova, günlük adım sayını göstermek ve harcadığın enerjiyi hesaplamak için hareket verilerini kullanır."
+  }
+}

@@ -132,7 +132,10 @@ Ayrıntılı plan ve puan tablosu: "Nova Yol Haritası" belgesi (claude.ai). Pua
   2. Yerel hatırlatmalar (`expo-notifications`): akşam kaydı, sahur ve iftar, su.
   Widget ve TestFlight Apple hesabı açılınca.
 - Aşama E: 35 hareket x kadın ve erkek egzersiz videoları. Videoları Azra başka bir araçla üretiyor; senden istem (prompt) isteyebilir. Biçim dikey 9:16, sessiz döngü, çalışan kaslar kırmızı. Dosya adları `squat_kadin.mp4`, `squat_erkek.mp4` gibi, id'ler `exercises.json` ile aynı.
-- Aşama F hazırlığı (Apple hesabı açılmadan yapılanlar): gizlilik politikası ve destek sayfası (`docs/`), uygulama içinden hesap silme, App Store ekran görüntüleri (`magaza/`). Hesap açılınca: EAS Build, TestFlight, App Store Connect kaydı, gizlilik etiketleri.
+- Aşama F hazırlığı (Apple hesabı açılmadan yapılanlar): gizlilik politikası ve destek sayfası (`docs/`, GitHub Pages açık), uygulama içinden hesap silme (`hesap-sil` yayında), App Store ekran görüntüleri (`magaza/`), iOS ayarları (`app.json`: yalnızca iPhone, `buildNumber`, şifreleme beyanı; izin metinleri altı dilde `mobil/locales/*.json`).
+  Apple inceleme hesabı: gerçek sistemde `nova.demo` (İngilizce, örnek kayıtlı). Şifresi depoda yok, Azra'da. Başvurudan önce kayıt tarihleri eskidiyse yeniden doldurulmalı.
+  Kalan: mağaza metinleri ve uygulama adı (Azra yazacak), iletişim e-postası (`docs/` ILETISIM). Hesap açılınca: EAS Build, TestFlight, App Store Connect kaydı, gizlilik etiketleri.
+  Not: Supabase panelinde yanlış adla kalmış `swift-responder` fonksiyonu `hesap-sil`in kopyası; silinebilir.
 - Aşama F: mağaza yayını ve premium. Aşama G: restoran menüleri ve arkadaşla takip. Aşama H: Apple Watch.
 
 ## Çalışma biçimi
