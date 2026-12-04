@@ -1,16 +1,17 @@
 // Profil.tsx - "Profil" sekmesi: bilgiler (tek sayfa), oruç modu, diyetisyen paylaşımı, tema, dil, çıkış
-import React from "react";
-import { View } from "react-native";
+import React, { useState } from "react";
+import { Linking, Pressable, View } from "react-native";
 import { DILLER, aktifDil, t, type Dil } from "../dil";
 import { hedefHesapla, type Veri } from "../hesap";
 import { VARSAYILAN_TEMA } from "../tema";
-import { Cip, Dugme, Kart, SayfaBasligi, Yazi } from "../bilesenler";
+import { Cip, Dugme, Hata, Kart, R, SayfaBasligi, Yazi, hataMetni } from "../bilesenler";
+import { GIZLILIK_URL, type Sonuc } from "../veri";
 import { BilgilerKarti, OrucAyarlari, PaylasimKarti } from "./Ayarlar";
 import { TemaSecici } from "./TemaSecici";
 
 export function ProfilSayfasi(p: {
   veri: Veri; kullanici: string; temaSec: (ad: string) => void; dilSec: (d: Dil) => void; cikis: () => void;
-  guncelle: (f: (v: Veri) => Veri) => Promise<void>;
+  guncelle: (f: (v: Veri) => Veri) => Promise<void>; hesabiSil: () => Promise<Sonuc>;
 }) {
   const pr = p.veri.profil;
   const h = hedefHesapla(pr);
@@ -35,7 +36,40 @@ export function ProfilSayfasi(p: {
       </Kart>
 
       <Dugme testID="cikis" tur="yalin" yazi={t("Çıkış yap")} bas={p.cikis} />
+      <Pressable testID="gizlilik" onPress={() => Linking.openURL(`${GIZLILIK_URL}#${aktifDil()}`)} accessibilityRole="link" style={{ alignSelf: "center", padding: 10 }}>
+        <Yazi tur="soluk" s={{ textDecorationLine: "underline" }}>{t("Gizlilik politikası")}</Yazi>
+      </Pressable>
+      <HesapSil sil={p.hesabiSil} />
       <Yazi tur="soluk" s={{ textAlign: "center", marginTop: 8 }}>{t("Nova bir sağlık uygulaması değildir ve tıbbi tavsiye vermez. Hesaplamalar genel formüllere dayanan tahminlerdir.")}</Yazi>
     </View>
+  );
+}
+
+/** Apple'ın istediği uygulama içinden hesap silme: iki adımlı, açık uyarılı */
+function HesapSil(p: { sil: () => Promise<Sonuc> }) {
+  const [acik, setAcik] = useState(false);
+  const [bekle, setBekle] = useState(false);
+  const [hata, setHata] = useState<string | null>(null);
+  if (!acik) return (
+    <Pressable testID="hesap-sil" onPress={() => setAcik(true)} accessibilityRole="button" style={{ alignSelf: "center", padding: 10, marginBottom: 8 }}>
+      <Yazi s={{ color: R.hata, fontSize: 14 }}>{t("Hesabımı sil")}</Yazi>
+    </Pressable>
+  );
+  const onayla = async () => {
+    setBekle(true); setHata(null);
+    const r = await p.sil();
+    setBekle(false);
+    if (!r.tamam) setHata(hataMetni(r.hata));
+  };
+  return (
+    <Kart testID="hesap-sil-onay" s={{ marginTop: 8 }}>
+      <Yazi s={{ fontWeight: "700", fontSize: 17, marginBottom: 6 }}>{t("Hesabımı sil")}</Yazi>
+      <Yazi tur="soluk" s={{ fontSize: 14, lineHeight: 20 }}>{t("Hesabın ve bütün kayıtların kalıcı olarak silinir: öğünler, su, adım, kilo, favoriler, tarifler ve diyetisyen bağlantıları. Site hesabın da aynı hesap olduğu için oradan da silinir. Bu işlem geri alınamaz.")}</Yazi>
+      <Hata metin={hata} />
+      <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+        <Dugme tur="ikincil" yazi={t("Vazgeç")} bas={() => { setAcik(false); setHata(null); }} s={{ flex: 1 }} kapali={bekle} testID="hesap-sil-vazgec" />
+        <Dugme yazi={t("Kalıcı olarak sil")} bas={onayla} yukleniyor={bekle} s={{ flex: 1, backgroundColor: R.hata }} testID="hesap-sil-kesin" />
+      </View>
+    </Kart>
   );
 }

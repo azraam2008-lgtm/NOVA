@@ -233,7 +233,7 @@ export function PaylasimKarti(p: { veri: Veri; kullanici: string; hedef: number 
 
       <Yazi tur="alt" s={{ marginTop: 16, marginBottom: 8 }}>{t("Bağlantı kaç gün geçerli olsun?")}</Yazi>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 10 }}>
-        {SURELER.map((g) => <Cip key={g} testID={`sure-${g}`} yazi={`${g} ${t("gün")}`} secili={sure === g} bas={() => setSure(g)} />)}
+        {SURELER.map((g) => <Cip key={g} testID={`sure-${g}`} yazi={g === 1 ? t("1 gün") : `${g} ${t("gün")}`} secili={sure === g} bas={() => setSure(g)} />)}
       </View>
       <Dugme testID="baglanti-olustur" tur="ikincil" yazi={t("Bağlantı oluştur")} bas={olustur} yukleniyor={bekle === "bag"} />
       {baglanti && (

@@ -15,6 +15,7 @@ import { GelisimSayfasi } from "./Gelisim";
 import { AntrenmanSayfasi } from "./Antrenman";
 import { ProfilSayfasi } from "./Profil";
 import { gunHedefi } from "../denge";
+import type { Sonuc } from "../veri";
 import { useAdimSayar } from "../adim";
 
 type Sekme = "bugun" | "gelisim" | "antrenman" | "profil";
@@ -29,6 +30,7 @@ const CUBUK_ALT = 10; // çubuğun ekranın altından boşluğu
 
 export function AnaEkran(p: {
   kullanici: string; veri: Veri; guncelle: (f: (v: Veri) => Veri) => Promise<void>; cikis: () => void;
+  hesabiSil: () => Promise<Sonuc>;
   dilDegistir: (d: Dil) => void; temaDegistir: (ad: string) => void;
 }) {
   const ic = useSafeAreaInsets();
@@ -72,7 +74,7 @@ export function AnaEkran(p: {
         {sekme === "gelisim" && <GelisimSayfasi veri={p.veri} hedef={hedef} guncelle={p.guncelle} />}
         {sekme === "antrenman" && <AntrenmanSayfasi veri={p.veri} tarih={tarih} guncelle={p.guncelle} adimDurumu={adimDurumu} />}
         {sekme === "profil" && <ProfilSayfasi veri={p.veri} kullanici={p.kullanici} temaSec={p.temaDegistir}
-          dilSec={p.dilDegistir} cikis={p.cikis} guncelle={p.guncelle} />}
+          dilSec={p.dilDegistir} cikis={p.cikis} hesabiSil={p.hesabiSil} guncelle={p.guncelle} />}
       </ScrollView>
 
       <View style={[s.cubuk, { bottom: CUBUK_ALT + ic.bottom }]}>

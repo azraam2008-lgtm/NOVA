@@ -45,6 +45,9 @@ exercises.json        35 hareketlik egzersiz kütüphanesi (id'ler telefondakiyl
 cok_daha_kapsamli_yemek_veritabani.csv   Yerel yemek veritabanı
 mobil/                Telefon uygulaması (aşağıda)
 supabase/             Sunucu fonksiyonları ve SQL (aşağıda)
+docs/                 GitHub Pages: index.html (destek sayfası, App Store "Support URL"), gizlilik.html (gizlilik politikası, 6 dil).
+                      Adres: https://azraam2008-lgtm.github.io/NOVA/ . İletişim e-postası her iki dosyada ILETISIM sabiti.
+magaza/               App Store ekran görüntüsü üreticisi (1320x2868, 6 dil x 5 ekran; deneme kipindeki web sürümünden çeker)
 .github/workflows/nova-mobil.yml   Telefon uygulamasını Expo'ya yayınlar
 ```
 
@@ -97,10 +100,11 @@ Proje: `klncgexnykfwzpcrijrt` (https://klncgexnykfwzpcrijrt.supabase.co).
 
 Tablolar: `kullanicilar` (kullanıcı adı ve `auth_id`), `kullanici_verileri` (tüm uygulama verisi, JSON), `kullanici_yemekleri` (favoriler ve kendi tarifleri, `kullanici,tur,ad` benzersiz), `paylasimlar` (diyetisyen bağlantıları: yalnızca belirtecin SHA-256 özeti saklanır). RPC: `ai_hak_kullan`, `ai_hak_iade` (günlük yapay zeka hakkı).
 
-Sunucu fonksiyonları (`supabase/functions/`, Deno). Üçünde de panelde "Verify JWT" KAPALI; kimliği kendileri doğruluyor:
+Sunucu fonksiyonları (`supabase/functions/`, Deno). Hepsinde panelde "Verify JWT" KAPALI; kimliği kendileri doğruluyor:
 - `giris`: kullanıcı adıyla giriş ve kayıt, günde en fazla 10 hatalı deneme.
 - `yapay-zeka`: Gemini kapısı. Modlar `modlar.json`'da; bu dosya `supabase/modlari_aktar.py` ile `nova_core.py`'den üretilir. Mod metnini değiştirirsen önce `nova_core.py`'yi değiştir, sonra betiği çalıştır.
 - `paylasim`: giriş yapmış kullanıcının raporunu kaydeder, belirteç döndürür. Bağlantı: `https://azzzrss.streamlit.app/?rapor=<belirteç>`.
+- `hesap-sil`: giriş yapmış kullanıcının hesabını ve bütün satırlarını siler (Apple şartı; telefonda Profil > Hesabımı sil). Gövde `{ onay: "SIL" }`. Sitedeki `hesap.py _hesabi_sil` ile aynı tablolar + `paylasimlar` + `ai_kullanim`.
 
 Anahtarları `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` (JSON, `.default`) ile okur, yoksa eski `SUPABASE_SERVICE_ROLE_KEY`'e düşer. Eski (legacy) anahtarlar 2027 başında kalkıyor; sitenin hâlâ eski anahtarı kullanıp kullanmadığını kontrol et.
 
@@ -128,6 +132,7 @@ Ayrıntılı plan ve puan tablosu: "Nova Yol Haritası" belgesi (claude.ai). Pua
   2. Yerel hatırlatmalar (`expo-notifications`): akşam kaydı, sahur ve iftar, su.
   Widget ve TestFlight Apple hesabı açılınca.
 - Aşama E: 35 hareket x kadın ve erkek egzersiz videoları. Videoları Azra başka bir araçla üretiyor; senden istem (prompt) isteyebilir. Biçim dikey 9:16, sessiz döngü, çalışan kaslar kırmızı. Dosya adları `squat_kadin.mp4`, `squat_erkek.mp4` gibi, id'ler `exercises.json` ile aynı.
+- Aşama F hazırlığı (Apple hesabı açılmadan yapılanlar): gizlilik politikası ve destek sayfası (`docs/`), uygulama içinden hesap silme, App Store ekran görüntüleri (`magaza/`). Hesap açılınca: EAS Build, TestFlight, App Store Connect kaydı, gizlilik etiketleri.
 - Aşama F: mağaza yayını ve premium. Aşama G: restoran menüleri ve arkadaşla takip. Aşama H: Apple Watch.
 
 ## Çalışma biçimi

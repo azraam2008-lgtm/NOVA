@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova - Gizlilik Politikası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f2ee;--ink:#1b1b1b;--soft:#5c5c5c;--line:#dcd8cf;--chip:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--ink:#f0f0f0;--soft:#a8a8a8;--line:#2e2e2e;--chip:#1e1e1e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px max(5vw,16px) 64px}
+h1{font:600 clamp(32px,6vw,44px)/1.1 "Playfair Display",Georgia,serif;margin:0 0 6px}
+h2{font-size:18px;margin:30px 0 6px}
+p,li{color:var(--ink)}
+.tarih{color:var(--soft);margin:0 0 22px}
+.diller{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.diller button{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.diller button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+a{color:inherit}
+[dir=rtl] h2,[dir=rtl] p,[dir=rtl] li{text-align:right}
+footer{margin-top:40px;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<main id="sayfa">
+  <h1 id="baslik">Nova</h1>
+  <p class="tarih" id="tarih"></p>
+  <div class="diller" id="diller"></div>
+  <div id="icerik"></div>
+  <footer><a href="index.html" id="ana">Nova</a></footer>
+</main>
+<script>
+// Gizlilik politikası. Metni değiştirirsen altı dilin hepsini birlikte güncelle ve TARIH'i yenile.
+// ILETISIM boşsa iletişim bölümü e-posta göstermez.
+const ILETISIM = "";
+const TARIH = { tr: "Son güncelleme: 3 Aralık 2026", en: "Last updated: 3 December 2026", de: "Zuletzt aktualisiert: 3. Dezember 2026", es: "Última actualización: 3 de diciembre de 2026", fr: "Dernière mise à jour : 3 décembre 2026", ar: "آخر تحديث: 3 ديسمبر 2026" };
+const BASLIK = { tr: "Gizlilik Politikası", en: "Privacy Policy", de: "Datenschutzerklärung", es: "Política de privacidad", fr: "Politique de confidentialité", ar: "سياسة الخصوصية" };
+const ANA = { tr: "Nova ana sayfası", en: "Nova home", de: "Nova Startseite", es: "Inicio de Nova", fr: "Accueil Nova", ar: "صفحة Nova الرئيسية" };
+const DILLER = [["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["fr", "Français"], ["ar", "العربية"]];
+const GEMINI = '<a href="https://ai.google.dev/gemini-api/terms">Google Gemini API</a>';
+
+const M = {
+tr: [
+ ["Kısaca", "Nova, kalori, su, adım ve kilonu takip etmene yardım eden ücretsiz bir uygulamadır. Bilgilerini yalnızca uygulamanın çalışması için kullanırız. Reklam göstermeyiz, verini satmayız, seni izleyen analiz araçları kullanmayız."],
+ ["Topladığımız bilgiler", "<ul><li><b>Hesap:</b> kullanıcı adın, isteğe bağlı e-posta adresin ve şifren. Şifren düz metin olarak değil, geri çevrilemeyen bir özet olarak saklanır.</li><li><b>Profil:</b> adın, cinsiyetin, doğum yılın, boyun, kilon, hedef kilon, hareket düzeyin, amaçların, tema ve dil seçimin; oruç modunu açarsan şehrin ve ülken.</li><li><b>Günlük kayıtlar:</b> eklediğin yemekler ve besin değerleri, su, adım, egzersiz, antrenmanlar ve kilo kayıtların; kaydettiğin favori yemekler ve tarifler.</li></ul>"],
+ ["Bilgilerin nerede durur", "Bilgilerin Supabase üzerinde, Nova'nın veritabanında saklanır. Veritabanı kuralları gereği herkes yalnızca kendi kayıtlarını görebilir. Nova'nın sitesi ve telefon uygulaması aynı hesabı kullanır."],
+ ["Yapay zeka özellikleri", "Yemeğinin fotoğrafını, etiket fotoğrafını, ses kaydını ya da yazdığın metni kendin gönderdiğinde, bunlar kısa bir profil özetiyle birlikte Nova'nın sunucusu üzerinden " + GEMINI + " hizmetine yalnızca analiz için iletilir. Nova bu fotoğrafları ve ses kayıtlarını saklamaz; yalnızca günlük kullanım sayısını tutar. Google bu verileri kendi koşullarına göre işler."],
+ ["Diğer hizmetler", "<ul><li><b>Open Food Facts:</b> barkod taradığında yalnızca barkod numarası gönderilir.</li><li><b>Aladhan:</b> oruç modunu açarsan sahur ve iftar saatleri için şehir ve ülke gönderilir.</li><li><b>Hatırlatmalar:</b> sitede e-posta ya da Telegram hatırlatmasını açarsan, mesaj bu hizmetler üzerinden gönderilir.</li><li><b>Expo:</b> uygulamanın güncellemelerini telefonuna ulaştırır.</li></ul>"],
+ ["Telefon izinleri", "Nova yalnızca bir özelliği kullandığında izin ister: kamera (barkod ve yemek fotoğrafı), fotoğraflar (galeriden seçim), mikrofon (sesle anlatma; kayıt yalnızca sen başlattığında yapılır) ve hareket ve fitness (günlük adım sayın). İzinleri istediğin an telefon ayarlarından kapatabilirsin."],
+ ["Diyetisyen paylaşımı", "Bir paylaşım bağlantısı oluşturursan, seçtiğin günlerin özeti seçtiğin süre boyunca bu bağlantıyla görülebilir. Bağlantılarını istediğin zaman iptal edebilirsin; süresi dolan bağlantı çalışmaz."],
+ ["Hesabını silmek", "Uygulamada Profil > Hesabımı sil adımıyla hesabını ve bütün kayıtlarını kalıcı olarak silebilirsin. Silme hemen yapılır ve geri alınamaz; site hesabın da aynı hesap olduğu için oradan da silinir."],
+ ["Yaş", "Nova 13 yaşından küçükler için değildir. 18 yaşından küçüklerin günlük kalori hedefi düşürülmez."],
+ ["Sağlık uyarısı", "Nova bir sağlık hizmeti değildir ve tıbbi tavsiye vermez. Hesaplamalar genel formüllere dayanan tahminlerdir. Bir sağlık sorunun varsa doktoruna ya da diyetisyenine danış."],
+ ["Değişiklikler ve iletişim", "Bu politikayı değiştirirsek bu sayfadaki tarihi güncelleriz."]
+],
+en: [
+ ["In short", "Nova is a free app that helps you track calories, water, steps and weight. We use your information only to make the app work. We do not show ads, we do not sell your data and we do not use analytics tools that track you."],
+ ["What we collect", "<ul><li><b>Account:</b> your username, an optional email address and your password. Your password is stored as a one-way hash, never as plain text.</li><li><b>Profile:</b> your name, sex, birth year, height, weight, target weight, activity level, goals, theme and language; your city and country if you turn on fasting mode.</li><li><b>Daily records:</b> the foods you add and their nutrition values, water, steps, exercise, workouts and weight entries; the favourite foods and recipes you save.</li></ul>"],
+ ["Where your information is kept", "Your information is stored in Nova's database on Supabase. Database rules mean everyone can see only their own records. The Nova website and the phone app use the same account."],
+ ["AI features", "When you send a meal photo, a label photo, a voice recording or a written description yourself, it is passed through Nova's server, together with a short profile summary, to the " + GEMINI + " for analysis only. Nova does not store these photos or recordings; it keeps only a daily usage count. Google processes this data under its own terms."],
+ ["Other services", "<ul><li><b>Open Food Facts:</b> when you scan a barcode, only the barcode number is sent.</li><li><b>Aladhan:</b> if you turn on fasting mode, your city and country are sent to get suhoor and iftar times.</li><li><b>Reminders:</b> if you turn on email or Telegram reminders on the website, messages are sent through those services.</li><li><b>Expo:</b> delivers app updates to your phone.</li></ul>"],
+ ["Phone permissions", "Nova asks for a permission only when you use the feature that needs it: camera (barcodes and meal photos), photos (choosing from your library), microphone (describing a meal by voice; recording happens only when you start it) and motion and fitness (your daily step count). You can turn these off at any time in your phone settings."],
+ ["Sharing with a dietitian", "If you create a share link, a summary of the days you choose can be viewed through that link for the period you choose. You can cancel your links at any time; an expired link no longer works."],
+ ["Deleting your account", "In the app, go to Profile > Delete my account to permanently delete your account and all of your records. Deletion happens immediately and cannot be undone; because the website uses the same account, it is deleted there too."],
+ ["Age", "Nova is not for children under 13. The daily calorie target is never lowered for anyone under 18."],
+ ["Health notice", "Nova is not a health service and does not give medical advice. Calculations are estimates based on general formulas. If you have a health condition, talk to your doctor or dietitian."],
+ ["Changes and contact", "If we change this policy, we will update the date on this page."]
+],
+de: [
+ ["Kurz gesagt", "Nova ist eine kostenlose App, die dir hilft, Kalorien, Wasser, Schritte und Gewicht zu verfolgen. Wir nutzen deine Daten nur, damit die App funktioniert. Wir zeigen keine Werbung, verkaufen deine Daten nicht und verwenden keine Analysewerkzeuge, die dich verfolgen."],
+ ["Welche Daten wir erfassen", "<ul><li><b>Konto:</b> dein Benutzername, eine optionale E-Mail-Adresse und dein Passwort. Dein Passwort wird als nicht umkehrbarer Hash gespeichert, nie als Klartext.</li><li><b>Profil:</b> dein Name, Geschlecht, Geburtsjahr, Größe, Gewicht, Zielgewicht, Aktivitätsniveau, Ziele, Design und Sprache; deine Stadt und dein Land, wenn du den Fastenmodus einschaltest.</li><li><b>Tägliche Einträge:</b> die Lebensmittel, die du hinzufügst, und ihre Nährwerte, Wasser, Schritte, Bewegung, Trainings und Gewichtseinträge; gespeicherte Lieblingsgerichte und Rezepte.</li></ul>"],
+ ["Wo deine Daten gespeichert werden", "Deine Daten werden in der Datenbank von Nova bei Supabase gespeichert. Durch die Datenbankregeln sieht jede Person nur ihre eigenen Einträge. Die Nova-Website und die App nutzen dasselbe Konto."],
+ ["KI-Funktionen", "Wenn du selbst ein Essensfoto, ein Etikettenfoto, eine Sprachaufnahme oder einen Text sendest, wird dies zusammen mit einer kurzen Profilzusammenfassung über den Server von Nova nur zur Analyse an die " + GEMINI + " weitergeleitet. Nova speichert diese Fotos und Aufnahmen nicht, nur die tägliche Anzahl der Nutzungen. Google verarbeitet diese Daten nach seinen eigenen Bedingungen."],
+ ["Weitere Dienste", "<ul><li><b>Open Food Facts:</b> Beim Scannen eines Barcodes wird nur die Barcodenummer gesendet.</li><li><b>Aladhan:</b> Wenn du den Fastenmodus einschaltest, werden Stadt und Land für die Suhur- und Iftarzeiten gesendet.</li><li><b>Erinnerungen:</b> Wenn du auf der Website E-Mail- oder Telegram-Erinnerungen aktivierst, werden die Nachrichten über diese Dienste gesendet.</li><li><b>Expo:</b> liefert App-Updates auf dein Telefon.</li></ul>"],
+ ["Berechtigungen", "Nova fragt nur dann nach einer Berechtigung, wenn du die passende Funktion nutzt: Kamera (Barcodes und Essensfotos), Fotos (Auswahl aus der Mediathek), Mikrofon (Mahlzeit per Sprache beschreiben; aufgenommen wird nur, wenn du es startest) sowie Bewegung und Fitness (deine täglichen Schritte). Du kannst sie jederzeit in den Telefoneinstellungen ausschalten."],
+ ["Teilen mit Ernährungsberatung", "Wenn du einen Freigabelink erstellst, kann eine Zusammenfassung der gewählten Tage für den gewählten Zeitraum über diesen Link angesehen werden. Du kannst deine Links jederzeit widerrufen; abgelaufene Links funktionieren nicht mehr."],
+ ["Konto löschen", "Unter Profil > Mein Konto löschen kannst du dein Konto und alle Einträge dauerhaft löschen. Das geschieht sofort und kann nicht rückgängig gemacht werden; da die Website dasselbe Konto nutzt, wird es auch dort gelöscht."],
+ ["Alter", "Nova ist nicht für Kinder unter 13 Jahren gedacht. Bei Personen unter 18 wird das tägliche Kalorienziel nie gesenkt."],
+ ["Gesundheitshinweis", "Nova ist kein Gesundheitsdienst und gibt keine medizinischen Ratschläge. Die Berechnungen sind Schätzungen auf Basis allgemeiner Formeln. Wenn du gesundheitliche Probleme hast, sprich mit deiner Ärztin, deinem Arzt oder deiner Ernährungsberatung."],
+ ["Änderungen und Kontakt", "Wenn wir diese Erklärung ändern, aktualisieren wir das Datum auf dieser Seite."]
+],
+es: [
+ ["En resumen", "Nova es una aplicación gratuita que te ayuda a seguir tus calorías, agua, pasos y peso. Usamos tu información solo para que la aplicación funcione. No mostramos anuncios, no vendemos tus datos y no usamos herramientas de análisis que te rastreen."],
+ ["Qué datos recogemos", "<ul><li><b>Cuenta:</b> tu nombre de usuario, un correo electrónico opcional y tu contraseña. La contraseña se guarda como un resumen irreversible, nunca como texto plano.</li><li><b>Perfil:</b> tu nombre, sexo, año de nacimiento, altura, peso, peso objetivo, nivel de actividad, objetivos, tema e idioma; tu ciudad y país si activas el modo de ayuno.</li><li><b>Registros diarios:</b> los alimentos que añades y sus valores nutricionales, agua, pasos, ejercicio, entrenamientos y registros de peso; las comidas favoritas y recetas que guardas.</li></ul>"],
+ ["Dónde se guardan tus datos", "Tus datos se guardan en la base de datos de Nova en Supabase. Por las reglas de la base de datos, cada persona solo puede ver sus propios registros. El sitio web de Nova y la aplicación usan la misma cuenta."],
+ ["Funciones de IA", "Cuando tú misma o tú mismo envías una foto de comida, una foto de etiqueta, una grabación de voz o un texto, se transmite a través del servidor de Nova, junto con un breve resumen del perfil, a la " + GEMINI + " solo para analizarlo. Nova no guarda estas fotos ni grabaciones; solo guarda el número de usos diarios. Google trata estos datos según sus propias condiciones."],
+ ["Otros servicios", "<ul><li><b>Open Food Facts:</b> al escanear un código de barras solo se envía el número del código.</li><li><b>Aladhan:</b> si activas el modo de ayuno, se envían tu ciudad y país para obtener las horas de suhur e iftar.</li><li><b>Recordatorios:</b> si activas recordatorios por correo o Telegram en el sitio web, los mensajes se envían a través de esos servicios.</li><li><b>Expo:</b> entrega las actualizaciones de la aplicación a tu teléfono.</li></ul>"],
+ ["Permisos del teléfono", "Nova pide un permiso solo cuando usas la función que lo necesita: cámara (códigos de barras y fotos de comida), fotos (elegir de tu galería), micrófono (describir una comida por voz; solo se graba cuando tú lo inicias) y movimiento y forma física (tus pasos diarios). Puedes desactivarlos cuando quieras en los ajustes del teléfono."],
+ ["Compartir con tu dietista", "Si creas un enlace para compartir, un resumen de los días que elijas podrá verse con ese enlace durante el tiempo que elijas. Puedes cancelar tus enlaces en cualquier momento; un enlace caducado deja de funcionar."],
+ ["Eliminar tu cuenta", "En la aplicación, ve a Perfil > Eliminar mi cuenta para borrar de forma permanente tu cuenta y todos tus registros. Se hace al instante y no se puede deshacer; como el sitio web usa la misma cuenta, también se elimina allí."],
+ ["Edad", "Nova no está pensada para menores de 13 años. El objetivo diario de calorías nunca se reduce para menores de 18 años."],
+ ["Aviso de salud", "Nova no es un servicio de salud y no da consejo médico. Los cálculos son estimaciones basadas en fórmulas generales. Si tienes un problema de salud, consulta con tu médico o dietista."],
+ ["Cambios y contacto", "Si cambiamos esta política, actualizaremos la fecha de esta página."]
+],
+fr: [
+ ["En bref", "Nova est une application gratuite qui t'aide à suivre tes calories, ton eau, tes pas et ton poids. Nous utilisons tes informations uniquement pour faire fonctionner l'application. Nous n'affichons pas de publicité, nous ne vendons pas tes données et nous n'utilisons aucun outil d'analyse qui te suit."],
+ ["Ce que nous collectons", "<ul><li><b>Compte :</b> ton nom d'utilisateur, une adresse e-mail facultative et ton mot de passe. Le mot de passe est conservé sous forme d'empreinte irréversible, jamais en clair.</li><li><b>Profil :</b> ton prénom, ton sexe, ton année de naissance, ta taille, ton poids, ton poids cible, ton niveau d'activité, tes objectifs, ton thème et ta langue ; ta ville et ton pays si tu actives le mode jeûne.</li><li><b>Données quotidiennes :</b> les aliments que tu ajoutes et leurs valeurs nutritionnelles, l'eau, les pas, l'exercice, les entraînements et les pesées ; les aliments favoris et recettes que tu enregistres.</li></ul>"],
+ ["Où sont conservées tes données", "Tes données sont conservées dans la base de données de Nova chez Supabase. Les règles de la base font que chacun ne voit que ses propres données. Le site Nova et l'application utilisent le même compte."],
+ ["Fonctions d'IA", "Quand tu envoies toi-même une photo de repas, une photo d'étiquette, un enregistrement vocal ou un texte, il passe par le serveur de Nova, avec un court résumé du profil, vers l'" + GEMINI + " uniquement pour être analysé. Nova ne conserve pas ces photos ni ces enregistrements ; seul le nombre d'utilisations par jour est gardé. Google traite ces données selon ses propres conditions."],
+ ["Autres services", "<ul><li><b>Open Food Facts :</b> quand tu scannes un code-barres, seul son numéro est envoyé.</li><li><b>Aladhan :</b> si tu actives le mode jeûne, ta ville et ton pays sont envoyés pour obtenir les heures du suhour et de l'iftar.</li><li><b>Rappels :</b> si tu actives les rappels par e-mail ou Telegram sur le site, les messages passent par ces services.</li><li><b>Expo :</b> livre les mises à jour de l'application sur ton téléphone.</li></ul>"],
+ ["Autorisations du téléphone", "Nova ne demande une autorisation que lorsque tu utilises la fonction concernée : appareil photo (codes-barres et photos de repas), photos (choix dans ta galerie), micro (décrire un repas à la voix ; l'enregistrement ne se fait que quand tu le lances) et mouvements et forme (tes pas quotidiens). Tu peux les désactiver à tout moment dans les réglages du téléphone."],
+ ["Partage avec un diététicien", "Si tu crées un lien de partage, un résumé des jours choisis peut être consulté avec ce lien pendant la durée choisie. Tu peux annuler tes liens à tout moment ; un lien expiré ne fonctionne plus."],
+ ["Supprimer ton compte", "Dans l'application, va dans Profil > Supprimer mon compte pour supprimer définitivement ton compte et toutes tes données. La suppression est immédiate et irréversible ; comme le site utilise le même compte, il y est aussi supprimé."],
+ ["Âge", "Nova n'est pas destinée aux enfants de moins de 13 ans. L'objectif calorique quotidien n'est jamais réduit pour les moins de 18 ans."],
+ ["Avertissement santé", "Nova n'est pas un service de santé et ne donne pas de conseil médical. Les calculs sont des estimations fondées sur des formules générales. Si tu as un problème de santé, parles-en à ton médecin ou à ton diététicien."],
+ ["Modifications et contact", "Si nous modifions cette politique, nous mettrons à jour la date de cette page."]
+],
+ar: [
+ ["باختصار", "Nova تطبيق مجاني يساعدك على متابعة السعرات والماء والخطوات والوزن. نستخدم معلوماتك فقط لكي يعمل التطبيق. لا نعرض إعلانات، ولا نبيع بياناتك، ولا نستخدم أدوات تحليل تتتبعك."],
+ ["ما الذي نجمعه", "<ul><li><b>الحساب:</b> اسم المستخدم وبريد إلكتروني اختياري وكلمة المرور. تُحفظ كلمة المرور كبصمة لا يمكن عكسها، وليس كنص عادي.</li><li><b>الملف الشخصي:</b> اسمك وجنسك وسنة ميلادك وطولك ووزنك ووزنك المستهدف ومستوى نشاطك وأهدافك والسمة واللغة؛ ومدينتك وبلدك إذا فعّلت وضع الصيام.</li><li><b>السجلات اليومية:</b> الأطعمة التي تضيفها وقيمها الغذائية، والماء والخطوات والتمارين وسجلات الوزن؛ والأطعمة المفضلة والوصفات التي تحفظها.</li></ul>"],
+ ["أين تُحفظ معلوماتك", "تُحفظ معلوماتك في قاعدة بيانات Nova لدى Supabase. وبحسب قواعد قاعدة البيانات لا يرى أحد إلا سجلاته. يستخدم موقع Nova وتطبيق الهاتف الحساب نفسه."],
+ ["ميزات الذكاء الاصطناعي", "عندما ترسل بنفسك صورة وجبة أو صورة ملصق أو تسجيلًا صوتيًا أو نصًا، يُمرَّر عبر خادم Nova مع ملخص قصير لملفك إلى خدمة " + GEMINI + " للتحليل فقط. لا يحتفظ Nova بهذه الصور أو التسجيلات، بل بعدد مرات الاستخدام اليومي فقط. وتعالج Google هذه البيانات وفق شروطها الخاصة."],
+ ["خدمات أخرى", "<ul><li><b>Open Food Facts:</b> عند مسح الباركود يُرسل رقم الباركود فقط.</li><li><b>Aladhan:</b> إذا فعّلت وضع الصيام تُرسل مدينتك وبلدك لمعرفة موعدي السحور والإفطار.</li><li><b>التذكيرات:</b> إذا فعّلت تذكيرات البريد الإلكتروني أو Telegram في الموقع تُرسل الرسائل عبر هذه الخدمات.</li><li><b>Expo:</b> يوصل تحديثات التطبيق إلى هاتفك.</li></ul>"],
+ ["أذونات الهاتف", "يطلب Nova الإذن فقط عند استخدام الميزة التي تحتاجه: الكاميرا (الباركود وصور الوجبات)، والصور (الاختيار من المعرض)، والميكروفون (وصف الوجبة بالصوت؛ ولا يتم التسجيل إلا عندما تبدأه أنت)، والحركة واللياقة (عدد خطواتك اليومية). يمكنك إيقافها في أي وقت من إعدادات الهاتف."],
+ ["المشاركة مع اختصاصي التغذية", "إذا أنشأت رابط مشاركة، يمكن عرض ملخص الأيام التي تختارها عبر هذا الرابط طوال المدة التي تختارها. يمكنك إلغاء روابطك في أي وقت، ولا يعمل الرابط بعد انتهاء مدته."],
+ ["حذف حسابك", "من التطبيق، اذهب إلى الملف الشخصي > حذف حسابي لحذف حسابك وكل سجلاتك نهائيًا. يتم الحذف فورًا ولا يمكن التراجع عنه، ولأن الموقع يستخدم الحساب نفسه فإنه يُحذف هناك أيضًا."],
+ ["العمر", "Nova غير مخصص للأطفال دون 13 عامًا. ولا يُخفَّض هدف السعرات اليومي أبدًا لمن هم دون 18 عامًا."],
+ ["تنبيه صحي", "Nova ليس خدمة صحية ولا يقدم نصائح طبية. الحسابات تقديرات مبنية على معادلات عامة. إذا كانت لديك مشكلة صحية فاستشر طبيبك أو اختصاصي التغذية."],
+ ["التغييرات والتواصل", "إذا غيّرنا هذه السياسة فسنحدّث التاريخ في هذه الصفحة."]
+]};
+const ILETISIM_YAZI = { tr: "Sorular ve istekler için: ", en: "For questions and requests: ", de: "Für Fragen und Anliegen: ", es: "Para preguntas y solicitudes: ", fr: "Pour toute question ou demande : ", ar: "للأسئلة والطلبات: " };
+
+function goster(dil) {
+  if (!M[dil]) dil = "en";
+  document.documentElement.lang = dil;
+  document.documentElement.dir = dil === "ar" ? "rtl" : "ltr";
+  document.getElementById("baslik").textContent = "Nova - " + BASLIK[dil];
+  document.title = "Nova - " + BASLIK[dil];
+  document.getElementById("tarih").textContent = TARIH[dil];
+  document.getElementById("ana").textContent = ANA[dil];
+  document.getElementById("icerik").innerHTML = M[dil].map(([b, m], i) => {
+    const ek = i === M[dil].length - 1 && ILETISIM ? " " + ILETISIM_YAZI[dil] + '<a href="mailto:' + ILETISIM + '">' + ILETISIM + "</a>" : "";
+    return "<h2>" + b + "</h2>" + (m.startsWith("<ul>") ? m : "<p>" + m + ek + "</p>");
+  }).join("");
+  document.querySelectorAll("#diller button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.d === dil));
+  if (location.hash !== "#" + dil) history.replaceState(null, "", "#" + dil);
+}
+document.getElementById("diller").innerHTML = DILLER.map(([k, a]) => '<button data-d="' + k + '" aria-pressed="false">' + a + "</button>").join("");
+document.getElementById("diller").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) goster(b.dataset.d); });
+const istenen = location.hash.slice(1) || (navigator.language || "en").slice(0, 2).toLowerCase();
+goster(M[istenen] ? istenen : "en");
+window.addEventListener("hashchange", () => goster(location.hash.slice(1)));
+</script>
+</body>
+</html>
