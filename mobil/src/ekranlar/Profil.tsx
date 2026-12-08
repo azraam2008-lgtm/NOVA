@@ -1,6 +1,6 @@
 // Profil.tsx - "Profil" sekmesi: bilgiler (tek sayfa), oruç modu, diyetisyen paylaşımı, tema, dil, çıkış
 import React, { useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Linking, Pressable, Switch, View } from "react-native";
 import { DILLER, aktifDil, t, type Dil } from "../dil";
 import { hedefHesapla, type Veri } from "../hesap";
 import { VARSAYILAN_TEMA } from "../tema";
