@@ -45,7 +45,8 @@ exercises.json        35 hareketlik egzersiz kütüphanesi (id'ler telefondakiyl
 cok_daha_kapsamli_yemek_veritabani.csv   Yerel yemek veritabanı
 mobil/                Telefon uygulaması (aşağıda)
 supabase/             Sunucu fonksiyonları ve SQL (aşağıda)
-docs/                 GitHub Pages: index.html (destek sayfası, App Store "Support URL"), gizlilik.html (gizlilik politikası, 6 dil).
+docs/                 GitHub Pages: index.html (destek sayfası, App Store "Support URL"), gizlilik.html (gizlilik politikası, 6 dil),
+                      hesap-silme.html (Google Play "hesap silme web bağlantısı": uygulamadan ve siteden adımlar, 6 dil).
                       Adres: https://azraam2008-lgtm.github.io/NOVA/ . İletişim e-postası her iki dosyada ILETISIM sabiti.
 magaza/               App Store ekran görüntüsü üreticisi (1320x2868, 6 dil x 5 ekran; deneme kipindeki web sürümünden çeker)
 .github/workflows/nova-mobil.yml   Telefon uygulamasını Expo'ya yayınlar
@@ -65,6 +66,8 @@ src/hesap.ts                 Profil/Kayıt tipleri, hedef kalori formülü (site
 src/veri.ts                  Arka uç: SupabaseArka (gerçek) ve SahteArka (deneme, AsyncStorage)
 src/disari.ts                Open Food Facts barkod, fotoğraf çekme ve küçültme
 src/adim.ts                  iPhone hareket sensöründen adım (useAdimSayar)
+src/hatirlatma.ts            Yerel hatırlatmalar (expo-notifications): akşam kaydı, su, sahur ve iftar. hatirlatma.py kuralları;
+                             7 günlük tek seferlik plan, her açılışta ve kayıtta yeniden kurulur. Ayar: profil.telefon_hatirlatma
 src/ses.ts                   Öğünü sesle anlatma: expo-audio ile 16 kHz WAV, yapay-zeka "voice" moduna ses_b64 olarak gider
 src/mikro.ts, oruc.ts, rapor.ts, denge.ts, egzersizler.ts   Sitedeki modüllerin karşılıkları
 src/ekranlar/                Giris, Kurulum, AnaEkran (sekmeler), Bugun, Gelisim, Antrenman, Koc, Profil, Ayarlar,
@@ -129,7 +132,7 @@ Ayrıntılı plan ve puan tablosu: "Nova Yol Haritası" belgesi (claude.ai). Pua
 - Aşama C (sitedeki her özelliğin telefona taşınması, kaçamak dengeleme): bitti.
 - **Aşama D:** Apple geliştirici hesabı (yılda 99 dolar) şimdilik alınmıyor. Bu yüzden önce ücretsiz parçalar:
   1. Adım sayar: bitti. `src/adim.ts` (`expo-sensors` Pedometer). Açılışta, öne gelince ve açıkken 3 dakikada bir son 7 günün sensör adımını `aktivite_loglari[tarih].adim`'a yazar; kayıtlı sayı daha yüksekse (elle girilmişse) dokunmaz. Yalnızca iOS; Android ve web'de elle giriş. Apple Health bağlantısı tam sürüme kalıyor.
-  2. Yerel hatırlatmalar (`expo-notifications`): akşam kaydı, sahur ve iftar, su.
+  2. Yerel hatırlatmalar: bitti. `src/hatirlatma.ts`, Profil > Hatırlatmalar. Sahur ve iftar yalnızca oruç modunda görünür.
   Widget ve TestFlight Apple hesabı açılınca.
 - Aşama E: 35 hareket x kadın ve erkek egzersiz videoları. Videoları Azra başka bir araçla üretiyor; senden istem (prompt) isteyebilir. Biçim dikey 9:16, sessiz döngü, çalışan kaslar kırmızı. Dosya adları `squat_kadin.mp4`, `squat_erkek.mp4` gibi, id'ler `exercises.json` ile aynı.
 - Aşama F hazırlığı (Apple hesabı açılmadan yapılanlar): gizlilik politikası ve destek sayfası (`docs/`, GitHub Pages açık), uygulama içinden hesap silme (`hesap-sil` yayında), App Store ekran görüntüleri (`magaza/`), iOS ayarları (`app.json`: yalnızca iPhone, `buildNumber`, şifreleme beyanı; izin metinleri altı dilde `mobil/locales/*.json`).

@@ -1,11 +1,12 @@
 // Profil.tsx - "Profil" sekmesi: bilgiler (tek sayfa), oruç modu, diyetisyen paylaşımı, tema, dil, çıkış
 import React, { useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Linking, Pressable, Switch, View } from "react-native";
 import { DILLER, aktifDil, t, type Dil } from "../dil";
 import { hedefHesapla, type Veri } from "../hesap";
 import { VARSAYILAN_TEMA } from "../tema";
 import { Cip, Dugme, Hata, Kart, R, SayfaBasligi, Yazi, hataMetni } from "../bilesenler";
 import { GIZLILIK_URL, type Sonuc } from "../veri";
+import { AKSAM_SAATLERI, ayarOku, destekleniyor, izinIste, type HatirlatmaAyari } from "../hatirlatma";
 import { BilgilerKarti, OrucAyarlari, PaylasimKarti } from "./Ayarlar";
 import { TemaSecici } from "./TemaSecici";
 
@@ -21,6 +22,7 @@ export function ProfilSayfasi(p: {
 
       <BilgilerKarti profil={pr} guncelle={p.guncelle} />
       <OrucAyarlari profil={pr} guncelle={p.guncelle} />
+      <HatirlatmaKarti veri={p.veri} guncelle={p.guncelle} />
       <PaylasimKarti veri={p.veri} kullanici={p.kullanici} hedef={h.hedef} />
 
       <Kart>
@@ -70,6 +72,45 @@ function HesapSil(p: { sil: () => Promise<Sonuc> }) {
         <Dugme tur="ikincil" yazi={t("Vazgeç")} bas={() => { setAcik(false); setHata(null); }} s={{ flex: 1 }} kapali={bekle} testID="hesap-sil-vazgec" />
         <Dugme yazi={t("Kalıcı olarak sil")} bas={onayla} yukleniyor={bekle} s={{ flex: 1, backgroundColor: R.hata }} testID="hesap-sil-kesin" />
       </View>
+    </Kart>
+  );
+}
+
+/** Telefonun yerel hatırlatmaları. Açılan ilk seçenekte bildirim izni sorulur. */
+function HatirlatmaKarti(p: { veri: Veri; guncelle: (f: (v: Veri) => Veri) => Promise<void> }) {
+  const pr = p.veri.profil;
+  const a = ayarOku(pr);
+  const [hata, setHata] = useState<string | null>(null);
+  const degistir = async (yeni: Partial<HatirlatmaAyari>) => {
+    setHata(null);
+    if (Object.values(yeni).some((x) => x === true) && !(await izinIste())) {
+      return setHata(t("Bildirim izni verilmedi. iPhone Ayarlar > Expo Go > Bildirimler bölümünden açabilirsin."));
+    }
+    await p.guncelle((v) => ({ ...v, profil: { ...v.profil, telefon_hatirlatma: { ...ayarOku(v.profil), ...yeni } } }));
+  };
+  const satir = (ad: string, aciklama: string, acik: boolean, anahtar: keyof HatirlatmaAyari) => (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14 }}>
+      <View style={{ flex: 1 }}>
+        <Yazi s={{ fontWeight: "600" }}>{t(ad)}</Yazi>
+        <Yazi tur="soluk" s={{ fontSize: 13 }}>{t(aciklama)}</Yazi>
+      </View>
+      <Switch testID={`hatirlatma-${anahtar}`} value={acik} onValueChange={(x) => degistir({ [anahtar]: x })} disabled={!destekleniyor}
+        trackColor={{ true: R.vurgu, false: R.cizgi }} accessibilityLabel={t(ad)} />
+    </View>
+  );
+  return (
+    <Kart testID="hatirlatmalar">
+      <Yazi s={{ fontWeight: "700", fontSize: 17 }}>{t("Hatırlatmalar")}</Yazi>
+      <Yazi tur="soluk" s={{ marginTop: 4 }}>{t(destekleniyor ? "Telefonun sana nazikçe hatırlatır. Her şey yolundaysa bildirim gelmez." : "Hatırlatmalar yalnızca telefonda çalışır.")}</Yazi>
+      {satir("Akşam kaydı", pr.oruc_modu ? "Sahur ve iftarını eklemediysen akşam hatırlatır." : "O gün hiç öğün eklemediysen akşam hatırlatır.", !!a.aksam, "aksam")}
+      {!!a.aksam && (
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+          {AKSAM_SAATLERI.map((s) => <Cip key={s} testID={`aksam-${s}`} yazi={s} secili={(a.aksamSaat ?? "21:00") === s} bas={() => degistir({ aksamSaat: s })} />)}
+        </View>
+      )}
+      {satir("Su", pr.oruc_modu ? "İftardan bir buçuk saat sonra, suyunu içtiysen gelmez." : "Gün içinde üç kez, suyunu içtiysen gelmez.", !!a.su, "su")}
+      {!!pr.oruc_modu && satir("Sahur ve iftar", "Sahurdan 45 dakika önce ve iftar vaktinde.", !!a.oruc, "oruc")}
+      <Hata metin={hata} />
     </Kart>
   );
 }

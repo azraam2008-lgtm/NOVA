@@ -147,6 +147,8 @@ EK = {
  "Silmeden önce verilerini indirmeni öneririm. Silinen veriler geri getirilemez.":
    "I recommend downloading your data first. Deleted data cannot be recovered.",
  "Hesabımı kalıcı olarak sil": "Permanently delete my account",
+ "Hesabımı silmek istiyorum": "I want to delete my account",
+ "Onaylamak için kullanıcı adını yaz": "To confirm, type your username",
  "Kullanıcı adını tam olarak yazman gerekiyor.": "You need to type your username exactly.",
  "Şifreni gir": "Enter your password",
  "Şifre yanlış.": "Wrong password.",
@@ -282,6 +284,8 @@ EK = {
  "Silmeden önce verilerini indirmeni öneririm. Silinen veriler geri getirilemez.":
    "Lade deine Daten vorher herunter. Gelöschte Daten sind nicht wiederherstellbar.",
  "Hesabımı kalıcı olarak sil": "Mein Konto dauerhaft löschen",
+ "Hesabımı silmek istiyorum": "Ich möchte mein Konto löschen",
+ "Onaylamak için kullanıcı adını yaz": "Gib zur Bestätigung deinen Benutzernamen ein",
  "Kullanıcı adını tam olarak yazman gerekiyor.": "Du musst deinen Benutzernamen exakt eingeben.",
  "Şifreni gir": "Gib dein Passwort ein", "Şifre yanlış.": "Falsches Passwort.",
  "Veritabanına bağlanılamadı, silme yapılamadı.": "Datenbank nicht erreichbar, nichts gelöscht.",
@@ -413,6 +417,8 @@ EK = {
  "Silmeden önce verilerini indirmeni öneririm. Silinen veriler geri getirilemez.":
    "Te recomiendo descargar tus datos antes. Los datos borrados no se recuperan.",
  "Hesabımı kalıcı olarak sil": "Eliminar mi cuenta permanentemente",
+ "Hesabımı silmek istiyorum": "Quiero eliminar mi cuenta",
+ "Onaylamak için kullanıcı adını yaz": "Para confirmar, escribe tu nombre de usuario",
  "Kullanıcı adını tam olarak yazman gerekiyor.": "Tienes que escribir tu nombre de usuario exactamente.",
  "Şifreni gir": "Introduce tu contraseña", "Şifre yanlış.": "Contraseña incorrecta.",
  "Veritabanına bağlanılamadı, silme yapılamadı.": "No se pudo conectar con la base de datos; no se borró nada.",
@@ -544,6 +550,8 @@ EK = {
  "Silmeden önce verilerini indirmeni öneririm. Silinen veriler geri getirilemez.":
    "Télécharge tes données avant. Les données supprimées sont irrécupérables.",
  "Hesabımı kalıcı olarak sil": "Supprimer définitivement mon compte",
+ "Hesabımı silmek istiyorum": "Je veux supprimer mon compte",
+ "Onaylamak için kullanıcı adını yaz": "Pour confirmer, saisis ton nom d'utilisateur",
  "Kullanıcı adını tam olarak yazman gerekiyor.": "Tu dois saisir ton nom d'utilisateur exactement.",
  "Şifreni gir": "Saisis ton mot de passe", "Şifre yanlış.": "Mot de passe incorrect.",
  "Veritabanına bağlanılamadı, silme yapılamadı.": "Base de données injoignable, rien n'a été supprimé.",
@@ -675,6 +683,8 @@ EK = {
  "Silmeden önce verilerini indirmeni öneririm. Silinen veriler geri getirilemez.":
    "أنصحك بتنزيل بياناتك أولًا. البيانات المحذوفة لا تُستعاد.",
  "Hesabımı kalıcı olarak sil": "احذف حسابي نهائيًا",
+ "Hesabımı silmek istiyorum": "أريد حذف حسابي",
+ "Onaylamak için kullanıcı adını yaz": "للتأكيد، اكتب اسم المستخدم",
  "Kullanıcı adını tam olarak yazman gerekiyor.": "عليك كتابة اسم المستخدم بالضبط.",
  "Şifreni gir": "أدخل كلمة المرور", "Şifre yanlış.": "كلمة المرور خاطئة.",
  "Veritabanına bağlanılamadı, silme yapılamadı.": "تعذّر الاتصال بقاعدة البيانات، لم يُحذف شيء.",

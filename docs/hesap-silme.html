@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova - Hesap silme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f2ee;--ink:#1b1b1b;--soft:#5c5c5c;--line:#dcd8cf;--chip:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--ink:#f0f0f0;--soft:#a8a8a8;--line:#2e2e2e;--chip:#1e1e1e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px max(5vw,16px) 64px}
+h1{font:600 clamp(32px,6vw,44px)/1.1 "Playfair Display",Georgia,serif;margin:0 0 18px}
+h2{font-size:18px;margin:28px 0 6px}
+ol{padding-inline-start:22px}
+.diller{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.diller button{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.diller button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+a{color:inherit}
+footer{margin-top:40px;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="baslik"></h1>
+  <div class="diller" id="diller"></div>
+  <div id="icerik"></div>
+  <footer><a href="index.html" id="ana"></a> · <a href="gizlilik.html" id="giz"></a></footer>
+</main>
+<script>
+// Hesap silme sayfası (Google Play "hesap silme web bağlantısı"). ILETISIM, index.html ve gizlilik.html ile aynı olmalı.
+const ILETISIM = "";
+const SITE = "https://azzzrss.streamlit.app";
+const DILLER = [["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["fr", "Français"], ["ar", "العربية"]];
+const M = {
+ tr: { baslik: "Nova hesabını silmek", ana: "Nova destek", giz: "Gizlilik politikası", ilet: "Silemiyorsan bize yaz: ",
+  b: [["Uygulamadan", "<ol><li>Nova uygulamasını aç ve giriş yap.</li><li>Alttaki Profil sekmesine dokun.</li><li>Sayfanın en altındaki Hesabımı sil düğmesine, ardından Kalıcı olarak sil düğmesine dokun.</li></ol>"],
+   ["Uygulamayı silmiş olsan bile, siteden", `<ol><li><a href="${SITE}">${SITE.replace("https://", "")}</a> adresini aç ve aynı kullanıcı adı ve şifreyle giriş yap.</li><li>Günlük Özet sekmesinin en altındaki Hesap ve Verilerin bölümüne in.</li><li>Hesabımı silmek istiyorum bölümünü aç, kullanıcı adını yaz ve Hesabımı kalıcı olarak sil düğmesine bas.</li></ol>`],
+   ["Neler silinir", "Hesabın ve bütün kayıtların hemen ve kalıcı olarak silinir: profil bilgilerin, öğünler, su, adım, egzersiz ve kilo kayıtların, favorilerin ve tariflerin, diyetisyen paylaşım bağlantıların ve yapay zeka kullanım sayaçların. Nova hiçbir veriyi saklamaya devam etmez. Silme geri alınamaz; istersen önce sitedeki Verilerimi indir düğmesiyle bir kopyasını alabilirsin."]] },
+ en: { baslik: "Delete your Nova account", ana: "Nova support", giz: "Privacy policy", ilet: "If you cannot delete it, write to us: ",
+  b: [["In the app", "<ol><li>Open the Nova app and sign in.</li><li>Tap the Profile tab at the bottom.</li><li>At the bottom of the page, tap Delete my account, then Delete permanently.</li></ol>"],
+   ["On the website, even if you have removed the app", `<ol><li>Open <a href="${SITE}">${SITE.replace("https://", "")}</a> and sign in with the same username and password.</li><li>Scroll to the Account and data section at the bottom of the Daily summary tab.</li><li>Open I want to delete my account, type your username and press Permanently delete my account.</li></ol>`],
+   ["What is deleted", "Your account and all of your records are deleted immediately and permanently: your profile, meals, water, steps, exercise and weight entries, favourites and recipes, dietitian share links and AI usage counters. Nova keeps no data afterwards. Deletion cannot be undone; you can first save a copy with the Download my data button on the website."]] },
+ de: { baslik: "Dein Nova-Konto löschen", ana: "Nova Support", giz: "Datenschutzerklärung", ilet: "Wenn das Löschen nicht klappt, schreib uns: ",
+  b: [["In der App", "<ol><li>Öffne die Nova-App und melde dich an.</li><li>Tippe unten auf den Tab Profil.</li><li>Tippe ganz unten auf Mein Konto löschen und dann auf Endgültig löschen.</li></ol>"],
+   ["Auf der Website, auch wenn du die App entfernt hast", `<ol><li>Öffne <a href="${SITE}">${SITE.replace("https://", "")}</a> und melde dich mit demselben Benutzernamen und Passwort an.</li><li>Scrolle im Tab Tagesübersicht ganz nach unten zum Bereich Konto und Daten.</li><li>Öffne Ich möchte mein Konto löschen, gib deinen Benutzernamen ein und klicke auf Mein Konto dauerhaft löschen.</li></ol>`],
+   ["Was gelöscht wird", "Dein Konto und alle Einträge werden sofort und dauerhaft gelöscht: dein Profil, Mahlzeiten, Wasser, Schritte, Bewegung und Gewicht, Favoriten und Rezepte, Links für die Ernährungsberatung und KI-Nutzungszähler. Nova behält danach keine Daten. Das Löschen kann nicht rückgängig gemacht werden; vorher kannst du auf der Website mit Meine Daten herunterladen eine Kopie speichern."]] },
+ es: { baslik: "Eliminar tu cuenta de Nova", ana: "Soporte de Nova", giz: "Política de privacidad", ilet: "Si no puedes eliminarla, escríbenos: ",
+  b: [["En la aplicación", "<ol><li>Abre la aplicación Nova e inicia sesión.</li><li>Toca la pestaña Perfil, abajo.</li><li>Al final de la página, toca Eliminar mi cuenta y luego Eliminar para siempre.</li></ol>"],
+   ["En el sitio web, aunque hayas borrado la aplicación", `<ol><li>Abre <a href="${SITE}">${SITE.replace("https://", "")}</a> e inicia sesión con el mismo usuario y contraseña.</li><li>Baja hasta la sección Cuenta y datos, al final de la pestaña Resumen diario.</li><li>Abre Quiero eliminar mi cuenta, escribe tu nombre de usuario y pulsa Eliminar mi cuenta permanentemente.</li></ol>`],
+   ["Qué se elimina", "Tu cuenta y todos tus registros se eliminan al instante y para siempre: tu perfil, comidas, agua, pasos, ejercicio y peso, favoritos y recetas, enlaces para tu dietista y contadores de uso de la IA. Nova no conserva ningún dato después. No se puede deshacer; antes puedes guardar una copia con el botón Descargar mis datos del sitio web."]] },
+ fr: { baslik: "Supprimer ton compte Nova", ana: "Assistance Nova", giz: "Politique de confidentialité", ilet: "Si tu n'y arrives pas, écris-nous : ",
+  b: [["Dans l'application", "<ol><li>Ouvre l'application Nova et connecte-toi.</li><li>Touche l'onglet Profil en bas.</li><li>Tout en bas de la page, touche Supprimer mon compte puis Supprimer définitivement.</li></ol>"],
+   ["Sur le site, même si tu as supprimé l'application", `<ol><li>Ouvre <a href="${SITE}">${SITE.replace("https://", "")}</a> et connecte-toi avec le même nom d'utilisateur et le même mot de passe.</li><li>Descends jusqu'à la section Compte et données, en bas de l'onglet Résumé du jour.</li><li>Ouvre Je veux supprimer mon compte, saisis ton nom d'utilisateur et clique sur Supprimer définitivement mon compte.</li></ol>`],
+   ["Ce qui est supprimé", "Ton compte et toutes tes données sont supprimés immédiatement et définitivement : profil, repas, eau, pas, exercice et poids, favoris et recettes, liens pour ton diététicien et compteurs d'utilisation de l'IA. Nova ne conserve aucune donnée ensuite. C'est irréversible ; tu peux d'abord en garder une copie avec le bouton Télécharger mes données du site."]] },
+ ar: { baslik: "حذف حسابك في Nova", ana: "دعم Nova", giz: "سياسة الخصوصية", ilet: "إذا لم تتمكن من الحذف فراسلنا: ",
+  b: [["من التطبيق", "<ol><li>افتح تطبيق Nova وسجّل الدخول.</li><li>اضغط على تبويب الملف الشخصي في الأسفل.</li><li>في أسفل الصفحة اضغط على حذف حسابي ثم حذف نهائي.</li></ol>"],
+   ["من الموقع، حتى لو حذفت التطبيق", `<ol><li>افتح <a href="${SITE}">${SITE.replace("https://", "")}</a> وسجّل الدخول باسم المستخدم وكلمة المرور نفسيهما.</li><li>انزل إلى قسم الحساب والبيانات في أسفل تبويب الملخص اليومي.</li><li>افتح أريد حذف حسابي واكتب اسم المستخدم ثم اضغط احذف حسابي نهائيًا.</li></ol>`],
+   ["ما الذي يُحذف", "يُحذف حسابك وكل سجلاتك فورًا ونهائيًا: ملفك الشخصي والوجبات والماء والخطوات والتمارين والوزن والمفضلة والوصفات وروابط اختصاصي التغذية وعدادات استخدام الذكاء الاصطناعي. لا يحتفظ Nova بأي بيانات بعد ذلك. لا يمكن التراجع عن الحذف؛ ويمكنك أولًا حفظ نسخة بزر تنزيل بياناتي في الموقع."]] }
+};
+function goster(dil) {
+  if (!M[dil]) dil = "en";
+  const x = M[dil];
+  document.documentElement.lang = dil;
+  document.documentElement.dir = dil === "ar" ? "rtl" : "ltr";
+  document.getElementById("baslik").textContent = x.baslik;
+  document.title = "Nova - " + x.baslik;
+  document.getElementById("ana").textContent = x.ana;
+  document.getElementById("giz").textContent = x.giz;
+  let h = x.b.map(([b, m]) => "<h2>" + b + "</h2>" + (m.startsWith("<ol>") ? m : "<p>" + m + "</p>")).join("");
+  if (ILETISIM) h += "<p>" + x.ilet + '<a href="mailto:' + ILETISIM + '">' + ILETISIM + "</a></p>";
+  document.getElementById("icerik").innerHTML = h;
+  document.querySelectorAll("#diller button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.d === dil));
+  if (location.hash !== "#" + dil) history.replaceState(null, "", "#" + dil);
+}
+document.getElementById("diller").innerHTML = DILLER.map(([k, a]) => '<button data-d="' + k + '" aria-pressed="false">' + a + "</button>").join("");
+document.getElementById("diller").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) goster(b.dataset.d); });
+const istenen = location.hash.slice(1) || (navigator.language || "en").slice(0, 2).toLowerCase();
+goster(M[istenen] ? istenen : "en");
+window.addEventListener("hashchange", () => goster(location.hash.slice(1)));
+</script>
+</body>
+</html>
