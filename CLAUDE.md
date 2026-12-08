@@ -45,7 +45,8 @@ exercises.json        35 hareketlik egzersiz kütüphanesi (id'ler telefondakiyl
 cok_daha_kapsamli_yemek_veritabani.csv   Yerel yemek veritabanı
 mobil/                Telefon uygulaması (aşağıda)
 supabase/             Sunucu fonksiyonları ve SQL (aşağıda)
-docs/                 GitHub Pages: index.html (destek sayfası, App Store "Support URL"), gizlilik.html (gizlilik politikası, 6 dil).
+docs/                 GitHub Pages: index.html (destek sayfası, App Store "Support URL"), gizlilik.html (gizlilik politikası, 6 dil),
+                      hesap-silme.html (Google Play "hesap silme web bağlantısı": uygulamadan ve siteden adımlar, 6 dil).
                       Adres: https://azraam2008-lgtm.github.io/NOVA/ . İletişim e-postası her iki dosyada ILETISIM sabiti.
 magaza/               App Store ekran görüntüsü üreticisi (1320x2868, 6 dil x 5 ekran; deneme kipindeki web sürümünden çeker)
 .github/workflows/nova-mobil.yml   Telefon uygulamasını Expo'ya yayınlar

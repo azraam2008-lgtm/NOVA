@@ -51,6 +51,7 @@ def _hesabi_sil(db, kullanici):
     tablolar = [
         ("kullanici_verileri", "username"),
         ("kullanici_yemekleri", "kullanici"),
+        ("paylasimlar", "username"),   # diyetisyen bağlantıları (telefondaki hesap-sil ile aynı)
         ("oturumlar", "username"),
         ("sifre_sifirlama", "username"),
         ("kullanicilar", "username"),   # en sona, çünkü hesabın kendisi
@@ -65,7 +66,7 @@ def _hesabi_sil(db, kullanici):
                 hatalar.append(f"{tablo}: {e}")
     # Yapay zeka sayacı kullanıcı anahtarını "user:" ön ekiyle tutuyor
     try:
-        db.table("ai_kullanim").delete().eq("kullanici", f"user:{kullanici}").execute()
+        db.table("ai_kullanim").delete().in_("kullanici", [f"user:{kullanici}", f"giris:{kullanici}"]).execute()
     except Exception:  # noqa: BLE001
         pass
     return hatalar
@@ -146,11 +147,11 @@ def hesap_bolumu(db, kullanici, gunluk_kayitlar, aktivite_loglari, profil,
     st.markdown(h("#### Hesabını sil"))
     st.caption(t("Hesabın ve bütün kayıtların kalıcı olarak silinir. Bu işlem geri alınamaz."))
 
-    with st.expander("Hesabımı silmek istiyorum"):
+    with st.expander(t("Hesabımı silmek istiyorum")):
         st.warning(t("Silmeden önce verilerini indirmeni öneririm. Silinen veriler geri getirilemez."))
 
         onay = st.text_input(
-            f"Onaylamak için kullanıcı adını yaz: {kullanici}",
+            f"{t('Onaylamak için kullanıcı adını yaz')}: {kullanici}",
             key="hesap_sil_onay", placeholder=kullanici)
 
         sifre = ""
