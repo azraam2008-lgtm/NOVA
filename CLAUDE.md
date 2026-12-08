@@ -138,6 +138,16 @@ Ayrıntılı plan ve puan tablosu: "Nova Yol Haritası" belgesi (claude.ai). Pua
   Not: Supabase panelinde yanlış adla kalmış `swift-responder` fonksiyonu `hesap-sil`in kopyası; silinebilir.
 - Aşama F: mağaza yayını ve premium. Aşama G: restoran menüleri ve arkadaşla takip. Aşama H: Apple Watch.
 
+## Ajan sistemi (`.claude/`)
+
+Dört düzen ana oturumda beceri olarak çalışır (alt ajanlar başka ajan çağıramaz), işi uzman ajanlara verir:
+- `/yonlendir` (yönlendirici): isteği doğru uzmana ya da düzene gönderir.
+- `/sirali` (sıralı zincir): plan, yaz, çevir, dene, incele, raporla.
+- `/orkestra` (orkestra şefi): büyük işi böler, paralel dağıtır, `.claude/plan.md`'de izler.
+- `/gozetim` (insan gözetimi): ajanlar kendi başına ilerler; Supabase, `main`'e gönderme ve kalıcı silmede durup Azra'ya sorar. `.claude/settings.json`'da aynı adımlar "sor" kuralı; her alt ajan bitince `.claude/gunluk.log`'a satır düşer.
+
+Uzman ajanlar (`.claude/agents/`): `site-uzmani`, `telefon-uzmani`, `supabase-uzmani` (yalnızca hazırlar, yayına almaz), `ceviri-denetcisi`, `kontrolcu` (kod yazmaz, sınar), `inceleyici` (kod yazmaz, kurallara göre inceler).
+
 ## Çalışma biçimi
 
 - İşe başlamadan ne yapacağını bir cümleyle söyle; bitince ne değiştiğini ve Azra'nın neyi denemesi gerektiğini sade bir dille yaz.
