@@ -13,10 +13,9 @@ import { t, tf } from "./dil";
 import { bugunMetni, type Profil, type Veri } from "./hesap";
 import { SU_HEDEFI, saatleriAl } from "./oruc";
 
-export type HatirlatmaAyari = { aksam?: boolean; aksamSaat?: string; su?: boolean; oruc?: boolean };
-export const AKSAM_SAATLERI = ["19:00", "21:00", "22:30"];
-const VARSAYILAN_AKSAM = "21:00";
-const SU_SAATLERI = ["11:00", "14:30", "18:00"]; // oruç dışında
+export type HatirlatmaAyari = { aksam?: boolean; aksamSaat?: string; su?: boolean; suSaatleri?: string[]; oruc?: boolean };
+export const VARSAYILAN_AKSAM = "21:00";
+export const SU_SAATLERI_VARSAYILAN = ["11:00", "14:30", "18:00"]; // oruç dışında; kişi değiştirebilir
 const SU_ESIK = SU_HEDEFI * 0.6; // hatirlatma.py: su < hedef x 0,6 ise hatırlat
 const GUN = 7;
 const SAHUR_ONCE_DK = 45;
@@ -73,7 +72,10 @@ export async function planHesapla(v: Veri, simdi = new Date()): Promise<Plan[]> 
       }
     }
     if (a.su && !(bugun && su >= SU_ESIK)) {
-      if (!oruc) SU_SAATLERI.forEach((s) => ekle(anı(gun, s), t("Bir bardak su içmeye ne dersin?")));
+      if (!oruc) {
+        const saatler = [...new Set(a.suSaatleri?.length ? a.suSaatleri : SU_SAATLERI_VARSAYILAN)];
+        saatler.forEach((s) => ekle(anı(gun, s), t("Bir bardak su içmeye ne dersin?")));
+      }
       else if (saatler) ekle(anı(gun, saatler.iftar, 90), t("İftar ile sahur arasında suyu yayarak içmeyi unutma."));
     }
     if (a.oruc && oruc && saatler) {
