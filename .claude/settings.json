@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push origin main:*)",
+      "Bash(git push -u origin main:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(supabase functions deploy:*)",
+      "Bash(supabase functions delete:*)",
+      "Bash(supabase db:*)",
+      "Bash(supabase secrets:*)",
+      "Bash(rm -rf:*)",
+      "mcp__Supabase__execute_sql",
+      "mcp__Supabase__apply_migration",
+      "mcp__Supabase__deploy_edge_function",
+      "mcp__Supabase__create_edge_function_secret",
+      "mcp__Supabase__merge_branch",
+      "mcp__Supabase__reset_branch",
+      "mcp__Supabase__pause_project"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/secrets.toml)"
+    ]
+  },
+  "hooks": {
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$(date '+%Y-%m-%d %H:%M') alt ajan bitti\" >> \"$CLAUDE_PROJECT_DIR/.claude/gunluk.log\""
+          }
+        ]
+      }
+    ]
+  }
+}
