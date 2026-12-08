@@ -17,6 +17,7 @@
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-localization": "~58.0.5",
+    "expo-notifications": "~58.1.9",
     "expo-print": "~58.0.9",
     "expo-sensors": "~58.0.5",
     "expo-sharing": "~58.0.23",

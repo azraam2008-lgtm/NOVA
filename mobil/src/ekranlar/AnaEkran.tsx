@@ -17,6 +17,7 @@ import { ProfilSayfasi } from "./Profil";
 import { gunHedefi } from "../denge";
 import type { Sonuc } from "../veri";
 import { useAdimSayar } from "../adim";
+import { useHatirlatmalar } from "../hatirlatma";
 
 type Sekme = "bugun" | "gelisim" | "antrenman" | "profil";
 const SEKMELER: { k: Sekme; ad: string; ikon: keyof typeof Ionicons.glyphMap; ikonDolu: keyof typeof Ionicons.glyphMap }[] = [
@@ -44,6 +45,7 @@ export function AnaEkran(p: {
   const [dengeTetik, setDengeTetik] = useState(0);
   const gun = gunToplami(p.veri.gunluk_kayitlar, tarih);
   const adimDurumu = useAdimSayar(p.veri, p.guncelle);
+  useHatirlatmalar(p.veri);
 
   // Nova'nın her yerde aynı kişiyi tanıması için tek bağlam
   const baglam = useMemo(() => [
