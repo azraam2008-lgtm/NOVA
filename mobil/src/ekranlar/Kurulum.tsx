@@ -7,6 +7,10 @@ import { AKTIVITE, AMACLAR, haftalikHiz, hedefHesapla, yas, type Profil } from "
 import { TemaSecici } from "./TemaSecici";
 import { VARSAYILAN_TEMA } from "../tema";
 import { Dugme, Girdi, Hata, Kart, R, Secenek, Yazi, temali } from "../bilesenler";
+import { HatirlatmaAyarlari } from "./HatirlatmaAyarlari";
+import { destekleniyor, izinIste, type HatirlatmaAyari } from "../hatirlatma";
+
+const SON = 10; // adım sayısı
 
 const sayi = (m: string) => Number(String(m).replace(",", "."));
 
@@ -92,6 +96,21 @@ export function KurulumEkrani(p: { profil: Profil; bitti: (p: Profil) => Promise
     <TemaSecici secili={String(pr.tema)} sec={(ad) => { guncel({ tema: ad }); p.temaSec(ad); }} />
   </>;
   if (adim === 9) {
+    const a = (pr.telefon_hatirlatma as HatirlatmaAyari) ?? {};
+    const degistir = async (yeni: Partial<HatirlatmaAyari>) => {
+      setHata(null);
+      if (Object.values(yeni).some((x) => x === true) && !(await izinIste())) {
+        return setHata(t("Bildirim izni verilmedi. iPhone Ayarlar > Expo Go > Bildirimler bölümünden açabilirsin."));
+      }
+      setPr((x) => ({ ...x, telefon_hatirlatma: { ...((x.telefon_hatirlatma as HatirlatmaAyari) ?? {}), ...yeni } }));
+    };
+    govde = <View testID="kurulum-hatirlatma">
+      <Yazi tur="baslik">{t("Sana ne zaman hatırlatalım?")}</Yazi>
+      <Yazi tur="soluk" s={{ marginTop: 6 }}>{t(destekleniyor ? "İstediğin saatleri seç. Sonra Profil > Hatırlatmalar bölümünden istediğin zaman değiştirebilirsin." : "Hatırlatmalar yalnızca telefonda çalışır.")}</Yazi>
+      <HatirlatmaAyarlari ayar={a} oruc={!!pr.oruc_modu} degistir={degistir} />
+    </View>;
+  }
+  if (adim === 10) {
     const h = hedefHesapla(pr);
     govde = <View testID="kurulum-sonuc">
       <Yazi tur="alt">{t("Günlük hedefin")}</Yazi>
@@ -104,12 +123,12 @@ export function KurulumEkrani(p: { profil: Profil; bitti: (p: Profil) => Promise
 
   return (
     <ScrollView contentContainerStyle={s.sayfa} keyboardShouldPersistTaps="handled" testID={`kurulum-${adim}`}>
-      <View style={s.ilerleme}>{Array.from({ length: 9 }, (_, i) => <View key={i} style={[s.nokta, i < adim && { backgroundColor: R.vurgu }]} />)}</View>
+      <View style={s.ilerleme}>{Array.from({ length: SON }, (_, i) => <View key={i} style={[s.nokta, i < adim && { backgroundColor: R.vurgu }]} />)}</View>
       <Kart>{govde}<Hata metin={hata} /></Kart>
       <View style={{ flexDirection: "row", gap: 10 }}>
         {adim === 1 && p.vazgec && <Dugme tur="ikincil" yazi={t("Vazgeç")} bas={p.vazgec} s={{ flex: 1 }} />}
         {adim > 1 && <Dugme tur="ikincil" yazi={t("Geri")} bas={() => { setHata(null); setAdim(adim - 1); }} s={{ flex: 1 }} />}
-        {adim < 9
+        {adim < SON
           ? <Dugme testID="kurulum-ileri" yazi={t("İleri")} bas={ileri} s={{ flex: 2 }} />
           : <Dugme testID="kurulum-bitir" yazi={t("Uygulamaya başla")} bas={bitir} yukleniyor={bekle} s={{ flex: 2 }} />}
       </View>
