@@ -45,6 +45,7 @@ export type Ortam = {
   hakIade: (kullanici: string, ozellik: string) => Promise<void>;
   gemini: (model: string, govde: unknown) => Promise<GeminiYanit>;
   bekle?: (ms: number) => Promise<void>;
+  saat?: () => number;
 };
 
 export type Sonuc = { durum: number; govde: Record<string, unknown> };
@@ -128,9 +129,13 @@ export async function isle(istek: Istek, modlar: Modlar, ortam: Ortam): Promise<
   const sira = mod.gorsel_gerekli || istek.gorsel_b64 ? modlar.gorsel_modeller : modlar.modeller;
   const bekle = ortam.bekle ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   let son: GeminiYanit | null = null;
+  // Sunucu fonksiyonu 150 sn'de zorla kapanır (hak iade edilemez); 100 sn'den sonra yeni deneme başlatma
+  const simdi = ortam.saat ?? (() => Date.now());
+  const baslangic = simdi();
 
   for (let i = 0; i < sira.length; i++) {
     for (let deneme = 0; deneme < (i === 0 ? 2 : 1); deneme++) {
+      if (simdi() - baslangic > 100_000) break;
       let y: GeminiYanit;
       try {
         y = await ortam.gemini(sira[i], govde);
