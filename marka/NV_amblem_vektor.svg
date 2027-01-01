@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 93 298 298">
+<defs>
+ <linearGradient id="zx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34343a"/><stop offset="1" stop-color="#0e0e10"/></linearGradient>
+ <filter id="gx" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0.8" dy="1.6" stdDeviation="1.4" flood-color="#000000" flood-opacity=".45"/></filter>
+ <clipPath id="kx"><rect x="42" y="93" width="298" height="298" rx="0"/></clipPath>
+</defs>
+<g clip-path="url(#kx)">
+ <rect x="42" y="93" width="298" height="298" fill="url(#zx)"/>
+ <g class="dekor">
+ <path d="M150 391 C185 360 235 348 300 352 C320 354 335 360 341 365 L341 391 Z" fill="#8d919a" opacity=".22"/>
+ <path d="M246 391 C262 340 300 300 341 276 L341 391 Z" fill="#8d919a" opacity=".3"/>
+ <path d="M262 391 C280 350 310 318 341 300" fill="none" stroke="#8d919a" stroke-opacity=".25" stroke-width="1.2"/>
+ </g>
+ <path class="kose" d="M80 190 V166 Q80 155 91 155 H114 M80 312 V332 Q80 343 91 343 H114" fill="none" stroke="#c7cbd3" stroke-width="5" stroke-linecap="round"/>
+ <g class="yaprak">
+ <path d="M231 252 C229 240 231 232 234 228 C226 196 246 166 304 151 C304 186 294 212 268 225 C254 230 244 232 239 235 C236 240 234 246 233.5 252 Z" fill="#b9bec8" opacity=".9"/>
+ <path d="M236 236 C246 212 264 186 292 163" fill="none" stroke="#0e0e10" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+ </g>
+ <path class="yildiz" d="M208 158 C209.5 173 212 178.5 229 181 C212 183.5 209.5 189 208 205 C206.5 189 204 183.5 187 181 C204 178.5 206.5 173 208 158 Z" fill="#c7cbd3"/>
+ <g class="harf" fill="#f5f5f7" filter="url(#gx)">
+  <g class="harfN"><path d="M112.5 203 L118.5 209 L118.5 306 C119 309 123 310.5 134 311.5 L134 314 L99 314 L99 311.5 C109 310.5 112 309 112.5 306 Z"/>
+  <path d="M99 195 C106 193.5 118 193.5 127 196 L236 318 L211 318 C210 315 208 312 204 308 L116 213 C111 204 105 199 99 197.5 Z"/>
+  </g><g class="harfV"><path d="M193 222.5 L231 222.5 L231 225 C226 225.5 224.5 227 226 231 L263 316 L256 336 L252 336 L203.5 232 C201.5 227 198 225.5 193 225 Z"/>
+  <path d="M256 336 L252.5 328 L296 238 C298 233 294 231.5 284 231 L284 228.5 L309 228.5 L309 231 C304 231.5 302 233 300 237 Z"/></g>
+ </g>
+ <rect class="tarama" x="84" y="160" width="230" height="2.4" rx="1.2" fill="#c7cbd3" opacity="0"/>
+</g>
+</svg>

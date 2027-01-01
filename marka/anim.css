@@ -1,0 +1,23 @@
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+.arka,.perde{position:absolute;inset:0;background-size:cover;background-position:center}
+.arka{animation:arkaGel .6s 2.75s both}.perde{animation:arkaGel .6s 2.75s both}
+.amb{position:absolute;left:50%;top:44%;width:38%;translate:-50% -50%;border-radius:22.5%;overflow:hidden;box-shadow:0 30px 60px #0007;animation:kapan .5s 2.6s both ease-in}
+.amb svg{display:block;width:100%;height:auto}
+.yazi{position:absolute;left:0;right:0;top:60%;text-align:center;font:600 calc(100vw*.085) "Playfair Display",Georgia,serif;letter-spacing:.03em;animation:yaziGel .6s 1.5s both,yaziGit .4s 2.6s forwards}
+.oyna .dekor{animation:belir .9s both}
+.oyna .kose{animation:kose .5s .1s both cubic-bezier(.2,.8,.2,1)}
+.oyna .harfN{animation:silme .55s .35s both ease-out}
+.oyna .harfV{animation:silme .5s .7s both ease-out}
+.oyna .yaprak{transform-box:fill-box;transform-origin:0% 100%;animation:buyu .6s .95s both cubic-bezier(.3,1.5,.5,1)}
+.oyna .yildiz{transform-box:fill-box;transform-origin:center;animation:parla .7s 1.25s both}
+.oyna .tarama{animation:tara .7s 1.5s both}
+@keyframes arkaGel{from{opacity:0}to{opacity:1}}
+@keyframes kose{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes silme{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes buyu{from{transform:scale(0) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes parla{0%{transform:scale(0) rotate(-90deg);opacity:0}60%{transform:scale(1.35) rotate(10deg);opacity:1}100%{transform:none}}
+@keyframes belir{from{opacity:0}}
+@keyframes tara{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(180px)}}
+@keyframes yaziGel{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes yaziGit{to{opacity:0}}
+@keyframes kapan{to{opacity:0;transform:scale(1.15)}}

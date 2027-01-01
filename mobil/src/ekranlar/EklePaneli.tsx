@@ -2,7 +2,7 @@
 // Bütün ekleme yolları burada: Ara, Barkod, Fotoğraf, Anlat (sesle ya da yazarak), Kayıtlılarım, Tarif.
 // Favoriler ve tarifler sitedeki kullanici_yemekleri tablosunda; iki tarafta aynı görünür.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Image, Keyboard, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +12,7 @@ import { sadelestir, yemekAra } from "../yemekler";
 import { arka, type SiteYemek, type YemekTuru } from "../veri";
 import { barkodAra, etikettenSite, fotografAl, siteYemegi, yereldenSite } from "../disari";
 import { CamKart, Cip, Dugme, Girdi, Hata, R, Yazi, hataMetni, temali } from "../bilesenler";
+import { Amblem } from "../amblem";
 import { EN_UZUN_SN, useSesKaydi } from "../ses";
 
 type Kip = "menu" | "ara" | "barkod" | "fotograf" | "anlat" | "kayitli" | "tarif";
@@ -85,6 +86,31 @@ export function EklePaneli(p: {
     setHata(null); setBarkodMetni(""); setBarkodYok(false); okundu.current = false;
   };
   const kapat = () => { if (ses.kaydediyor) ses.vazgec(); sifirla(); p.kapat(); };
+
+  // Panel ekranın dörtte üçünü kaplar; klavye açılınca onun üstüne çıkar, yazılan yer görünür kalır.
+  // Tutamaktan ya da başlıktan aşağı çekince kapanır.
+  const ekran = useWindowDimensions();
+  const [klavye, setKlavye] = useState(0);
+  useEffect(() => {
+    const ac = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (e) => setKlavye(e.endCoordinates.height));
+    const kap = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setKlavye(0));
+    return () => { ac.remove(); kap.remove(); };
+  }, []);
+  const panelBoy = Math.min(ekran.height * 0.75, ekran.height - klavye - ic.top - 12);
+  const cekme = useRef(new Animated.Value(0)).current;
+  const kapatRef = useRef(kapat); kapatRef.current = kapat;
+  const surukle = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true, // tutamak ve başlık alanı; Geri düğmesi kendi dokunuşunu alır
+    onMoveShouldSetPanResponder: (_e, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderGrant: () => Keyboard.dismiss(),
+    onPanResponderMove: (_e, g) => cekme.setValue(Math.max(0, g.dy)),
+    onPanResponderRelease: (_e, g) => {
+      if (g.dy > 110 || g.vy > 1.1) {
+        Animated.timing(cekme, { toValue: 900, duration: 180, useNativeDriver: true }).start(() => { kapatRef.current(); cekme.setValue(0); });
+      } else Animated.spring(cekme, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start();
+    },
+    onPanResponderTerminate: () => Animated.spring(cekme, { toValue: 0, useNativeDriver: true }).start(),
+  })).current;
   const sec = (y: SiteYemek) => { setSecilen(y); setGram(String(y.gram || 100)); setHata(null); };
 
   const ekleVeKapat = async (k: Kayit[]) => {
@@ -277,8 +303,8 @@ export function EklePaneli(p: {
   })();
 
   const yukleniyor = bekle && !tahmin && (
-    <View style={{ flexDirection: "row", gap: 8, marginVertical: 10, alignItems: "center" }}>
-      <ActivityIndicator color={R.murekkep} /><Yazi tur="soluk">{t("Nova hesaplıyor...")}</Yazi>
+    <View style={{ flexDirection: "row", gap: 12, marginVertical: 10, alignItems: "center" }}>
+      <Amblem boyut={40} kip="bekle" /><Yazi tur="soluk">{t("Nova hesaplıyor...")}</Yazi>
     </View>
   );
 
@@ -395,14 +421,16 @@ export function EklePaneli(p: {
   return (
     <Modal visible={p.acik} transparent animationType="slide" onRequestClose={kapat}>
       <Pressable style={s.perde} onPress={kapat} accessibilityLabel={t("Kapat")} />
-      <View style={[s.panel, { paddingBottom: ic.bottom + 16 }]} testID="ekle-paneli">
-        <View style={s.tutamac} />
-        <View style={s.ust}>
-          <Yazi tur="baslik" s={{ fontSize: 20, flex: 1 }}>{t(BASLIK[kip])}</Yazi>
-          <Dugme tur="yalin" testID="panel-geri" yazi={kip === "menu" && !secilen ? t("Kapat") : t("Geri")} bas={geri} s={{ minHeight: 36 }} />
+      <Animated.View style={[s.panel, { height: panelBoy, bottom: klavye, paddingBottom: klavye ? 12 : ic.bottom + 16, transform: [{ translateY: cekme }] }]} testID="ekle-paneli">
+        <View {...surukle.panHandlers} testID="panel-tutamac" style={Platform.OS === "web" ? ({ userSelect: "none", cursor: "grab" } as any) : undefined}>
+          <View style={s.tutamac} />
+          <View style={s.ust}>
+            <Yazi tur="baslik" s={{ fontSize: 20, flex: 1 }}>{t(BASLIK[kip])}</Yazi>
+            <Dugme tur="yalin" testID="panel-geri" yazi={kip === "menu" && !secilen ? t("Kapat") : t("Geri")} bas={geri} s={{ minHeight: 36 }} />
+          </View>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 560 }}>{govde}</ScrollView>
-      </View>
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" style={{ flex: 1 }}>{govde}</ScrollView>
+      </Animated.View>
     </Modal>
   );
 }
@@ -500,8 +528,8 @@ function TarifKurucu(p: {
 
 const s = temali(() => StyleSheet.create({
   perde: { flex: 1, backgroundColor: "rgba(10,12,16,0.35)" },
-  panel: { backgroundColor: R.panel, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingTop: 10 },
-  tutamac: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: R.cizgi, marginBottom: 10 },
+  panel: { position: "absolute", left: 0, right: 0, backgroundColor: R.panel, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingTop: 10 },
+  tutamac: { alignSelf: "center", width: 44, height: 5, borderRadius: 3, backgroundColor: R.soluk, opacity: 0.6, marginBottom: 12, marginTop: 2 },
   ust: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
   izgara: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   kutu: { width: "48%", minHeight: 84, backgroundColor: R.girdi, borderRadius: 16, padding: 14, justifyContent: "center", gap: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: R.cizgi },

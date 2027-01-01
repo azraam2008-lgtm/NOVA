@@ -1,7 +1,7 @@
 // App.tsx - Nova uygulamasının akışı
 // Dil -> Giriş -> Kurulum -> Sekmeli ana ekran. Seçilen temanın fotoğrafı her ekranın arkasında.
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -14,10 +14,12 @@ import { cihazDili, dilAyarla, type Dil } from "./src/dil";
 import { BOS_VERI, type Veri } from "./src/hesap";
 import { VARSAYILAN_TEMA, temaBul } from "./src/tema";
 import { anahtarVarMi, arka } from "./src/veri";
-import { Arkaplan, R, Yazi, temaAyarla } from "./src/bilesenler";
+import { Arkaplan, Yazi, temaAyarla } from "./src/bilesenler";
 import { DilEkrani, GirisEkrani } from "./src/ekranlar/Giris";
 import { KurulumEkrani } from "./src/ekranlar/Kurulum";
 import { AnaEkran } from "./src/ekranlar/AnaEkran";
+import { AcilisEkrani } from "./src/amblem";
+import { BaglantiUyarisi } from "./src/baglanti";
 
 type Durum = "yukleniyor" | "dil" | "giris" | "kurulum" | "ana";
 
@@ -28,6 +30,7 @@ export default function App() {
   const [tema, setTema] = useState(VARSAYILAN_TEMA);
   const [kullanici, setKullanici] = useState<string | null>(null);
   const [veri, setVeri] = useState<Veri>(BOS_VERI());
+  const [acilis, setAcilis] = useState(true); // açılış animasyonu ekranda mı
 
   const dilSec = (d: Dil) => {
     dilAyarla(d); setDil(d);
@@ -85,7 +88,7 @@ export default function App() {
   };
 
   let ekran: React.ReactNode;
-  if (durum === "yukleniyor") ekran = <View style={{ flex: 1, justifyContent: "center" }}><ActivityIndicator color={R.murekkep} /></View>;
+  if (durum === "yukleniyor") ekran = <View style={{ flex: 1 }} />;
   else if (durum === "dil") ekran = <DilEkrani secili={dil} sec={dilSec} devam={() => setDurum("giris")} />;
   else if (durum === "giris") ekran = <GirisEkrani girildi={iceriAl} />;
   else if (durum === "kurulum") ekran = (
@@ -104,7 +107,9 @@ export default function App() {
       <Arkaplan>
         {!anahtarVarMi && <Yazi tur="soluk" s={{ backgroundColor: "#FFF4E5", color: "#7A4B00", padding: 8, textAlign: "center" }}>EXPO_PUBLIC_SUPABASE_KEY eksik</Yazi>}
         {ekran}
+        <BaglantiUyarisi />
       </Arkaplan>
+      {acilis && <AcilisEkrani hazir={durum !== "yukleniyor"} kapandi={() => setAcilis(false)} />}
       <StatusBar style={temaBul(tema).acik ? "dark" : "light"} />
     </SafeAreaProvider>
   );

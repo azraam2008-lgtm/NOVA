@@ -23,7 +23,6 @@ const C: Record<string, [string, string, string, string, string]> = {
   "Kapat": ["Close", "Schließen", "Cerrar", "Fermer", "إغلاق"],
   "Yükleniyor...": ["Loading...", "Wird geladen...", "Cargando...", "Chargement...", "جارٍ التحميل..."],
   "Bir sorun çıktı. Biraz sonra tekrar dene.": ["Something went wrong. Please try again shortly.", "Etwas ist schiefgelaufen. Bitte versuche es gleich noch einmal.", "Algo salió mal. Vuelve a intentarlo en un momento.", "Un problème est survenu. Réessaie dans un instant.", "حدث خطأ ما. حاول مرة أخرى بعد قليل."],
-  "ZARAFET VE DENGE": ["GRACE AND BALANCE", "ANMUT UND BALANCE", "ELEGANCIA Y EQUILIBRIO", "GRÂCE ET ÉQUILIBRE", "أناقة وتوازن"],
 
   // ------------------------------------------------------------ dil
   "Hangi dili kullanmak istersin?": ["Which language would you like to use?", "Welche Sprache möchtest du verwenden?", "¿Qué idioma quieres usar?", "Quelle langue veux-tu utiliser ?", "ما اللغة التي تريد استخدامها؟"],
@@ -136,6 +135,8 @@ const C: Record<string, [string, string, string, string, string]> = {
   "Bir şey sor...": ["Ask something...", "Frag etwas...", "Pregunta algo...", "Pose une question...", "اسأل شيئًا..."],
   "Gönder": ["Send", "Senden", "Enviar", "Envoyer", "إرسال"],
   "Beslenme ve antrenman soruların için. Genel bilgi verir, tıbbi tavsiye değildir.": ["For your nutrition and training questions. General information, not medical advice.", "Für deine Fragen zu Ernährung und Training. Allgemeine Infos, keine medizinische Beratung.", "Para tus dudas de nutrición y entrenamiento. Información general, no consejo médico.", "Pour tes questions de nutrition et d'entraînement. Informations générales, pas un avis médical.", "لأسئلتك عن التغذية والتمارين. معلومات عامة وليست نصيحة طبية."],
+  "Bağlantı yok": ["No connection", "Keine Verbindung", "Sin conexión", "Pas de connexion", "لا يوجد اتصال"],
+  "Kayıt eklemek ve yapay zekâ için internet gerekiyor.": ["You need the internet to add entries and use the AI.", "Zum Eintragen und für die KI brauchst du Internet.", "Necesitas internet para añadir registros y usar la IA.", "Il faut Internet pour ajouter des entrées et utiliser l'IA.", "تحتاج إلى الإنترنت لإضافة السجلات واستخدام الذكاء الاصطناعي."],
   "Nova yazıyor...": ["Nova is typing...", "Nova schreibt...", "Nova está escribiendo...", "Nova écrit...", "Nova تكتب..."],
   "Asistanı aç": ["Open assistant", "Assistent öffnen", "Abrir asistente", "Ouvrir l'assistant", "افتح المساعد"],
 

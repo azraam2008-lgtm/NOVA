@@ -4,12 +4,13 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import { DILLER, t, type Dil } from "../dil";
 import { arka } from "../veri";
 import { Dugme, Girdi, Hata, Kart, R, Secenek, Yazi, hataMetni, temali } from "../bilesenler";
+import { Amblem } from "../amblem";
 
 export function Logo() {
   return (
     <View style={{ alignItems: "center", marginTop: 48, marginBottom: 32 }}>
-      <Yazi s={s.logo}>NOVA</Yazi>
-      <Yazi tur="soluk" s={{ letterSpacing: 4, textAlign: "center" }}>{t("ZARAFET VE DENGE")}</Yazi>
+      <Amblem boyut={76} s={{ alignSelf: "center", marginBottom: 12 }} />
+      <Yazi s={s.logo}>NV</Yazi>
     </View>
   );
 }
