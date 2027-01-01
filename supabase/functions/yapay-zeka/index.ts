@@ -74,6 +74,8 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI },
         body: JSON.stringify(govde),
+        // Gemini takılırsa 30 sn sonra vazgeç: sıradaki modele geçilir, fonksiyon 150 sn sınırına çarpmaz
+        signal: AbortSignal.timeout(30_000),
       });
       let g = null;
       try {
