@@ -1,7 +1,8 @@
 // Gelisim.tsx - "Gelişim" sekmesi: kalori grafiği, kilo takibi, makro ortalamaları
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Svg, { Defs, Line, Pattern, Rect } from "react-native-svg";
+import Svg, { Defs, Line, Pattern, Polyline, Rect } from "react-native-svg";
+import { Ionicons } from "@expo/vector-icons";
 import { saydam } from "../tema";
 import { aktifDil, t } from "../dil";
 import { bugunMetni, gunToplami, type Veri } from "../hesap";
@@ -27,7 +28,8 @@ export function GelisimSayfasi(p: { veri: Veri; hedef: number; guncelle: (f: (v:
   const [seciliGun, setSeciliGun] = useState(bugunMetni());
   const secili = liste.find((x) => x.g === seciliGun) ?? liste[liste.length - 1];
   // Hareket ortalaması: yalnızca değer girilmiş günler
-  const aktOrt = (alan: "adim" | "su") => {
+  const son7 = (alan: "adim" | "egzersiz_kalori") => gunler(7).map((g) => Number(p.veri.aktivite_loglari?.[g]?.[alan] ?? 0));
+  const aktOrt = (alan: "adim" | "su" | "egzersiz_kalori") => {
     const d = liste.map((x) => Number(p.veri.aktivite_loglari?.[x.g]?.[alan] ?? 0)).filter((v) => v > 0);
     return d.length ? d.reduce((a, v) => a + v, 0) / d.length : 0;
   };
@@ -90,21 +92,34 @@ export function GelisimSayfasi(p: { veri: Veri; hedef: number; guncelle: (f: (v:
             );
           })}
         </View>
+        <View style={[s.satir, { marginTop: 14 }]}>
+          <Yazi tur="soluk">{t("Ortalama")}: <Yazi s={{ fontWeight: "700" }}>{Math.round(ort((x) => x.kalori))}</Yazi> kcal</Yazi>
+          <Yazi tur="soluk">{t("Kayıt girilen gün")}: <Yazi s={{ fontWeight: "700" }}>{dolu.length}</Yazi>/{donem}</Yazi>
+        </View>
       </Kart>
 
-      {/* Dört küçük kutu: dönemin ortalamaları */}
+      {/* Dört küçük kutu: simge, sayı ve kendi küçük grafiği (beşinci örnekteki gibi) */}
       <View style={s.kutular}>
-        {([
-          ["Ortalama", `${Math.round(ort((x) => x.kalori))}`, "kcal"],
-          ["Adım", `${Math.round(aktOrt("adim")).toLocaleString(aktifDil())}`, ""],
-          ["Su", aktOrt("su").toFixed(1), "L"],
-          ["Kayıt girilen gün", `${dolu.length}`, `/ ${donem}`],
-        ] as [string, string, string][]).map(([ad, deger, birim]) => (
-          <Kart key={ad} s={s.kutu}>
-            <Yazi tur="soluk" s={{ fontSize: 13 }}>{t(ad)}</Yazi>
-            <Yazi s={s.kutuSayi}>{deger}<Yazi tur="soluk" s={{ fontSize: 13 }}> {birim}</Yazi></Yazi>
-          </Kart>
-        ))}
+        <Kart s={s.kutu} testID="kutu-adim">
+          <KutuBasi ad={t("Adım")} ikon="footsteps" renk={R.halkaAdim} />
+          <Yazi s={s.kutuSayi}>{Math.round(aktOrt("adim")).toLocaleString(aktifDil())}</Yazi>
+          <MiniCubuk degerler={son7("adim")} renk={R.halkaAdim} />
+        </Kart>
+        <Kart s={s.kutu} testID="kutu-su">
+          <KutuBasi ad={t("Su")} ikon="water" renk={R.halkaSu} />
+          <Yazi s={s.kutuSayi}>{aktOrt("su").toFixed(1)}<Yazi tur="soluk" s={{ fontSize: 13 }}> L</Yazi></Yazi>
+          <Damlalar dolu={Math.round(aktOrt("su") / 0.25)} renk={R.halkaSu} />
+        </Kart>
+        <Kart s={s.kutu} testID="kutu-hareket">
+          <KutuBasi ad={t("Hareket")} ikon="barbell" renk={R.protein} />
+          <Yazi s={s.kutuSayi}>{Math.round(aktOrt("egzersiz_kalori"))}<Yazi tur="soluk" s={{ fontSize: 13 }}> kcal</Yazi></Yazi>
+          <MiniCubuk degerler={son7("egzersiz_kalori")} renk={R.protein} />
+        </Kart>
+        <Kart s={s.kutu} testID="kutu-kilo">
+          <KutuBasi ad={t("Kilo")} ikon="body" renk={R.karb} />
+          <Yazi s={s.kutuSayi}>{Number(pr.mevcut_kilo).toFixed(1)}<Yazi tur="soluk" s={{ fontSize: 13 }}> kg</Yazi></Yazi>
+          <MiniCizgi degerler={kiloGecmisi.slice(-8).map((k) => Number(k.kilo))} renk={R.karb} />
+        </Kart>
       </View>
 
       <Kart testID="kilo-karti">
@@ -143,6 +158,54 @@ export function GelisimSayfasi(p: { veri: Veri; hedef: number; guncelle: (f: (v:
           </View>
         ))}
       </Kart>
+    </View>
+  );
+}
+
+function KutuBasi(p: { ad: string; ikon: keyof typeof Ionicons.glyphMap; renk: string }) {
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+      <Yazi tur="soluk" s={{ fontSize: 13 }}>{p.ad}</Yazi>
+      <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: saydam(p.renk, 0.18) }}>
+        <Ionicons name={p.ikon} size={16} color={p.renk} />
+      </View>
+    </View>
+  );
+}
+
+/** Son 7 günün küçük çubukları; veri yoksa soluk taban çizgisi */
+function MiniCubuk(p: { degerler: number[]; renk: string }) {
+  const ust = Math.max(1, ...p.degerler);
+  return (
+    <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4, height: 30, marginTop: 8 }}>
+      {p.degerler.map((v, i) => (
+        <View key={i} style={{ flex: 1, height: `${Math.max(8, (v / ust) * 100)}%`, borderRadius: 3,
+          backgroundColor: v > 0 ? (i === p.degerler.length - 1 ? p.renk : saydam(p.renk, 0.55)) : saydam(p.renk, 0.15) }} />
+      ))}
+    </View>
+  );
+}
+
+/** Günlük ortalama bardak sayısı kadar dolu damla (bardak 0,25 L), en fazla 8 */
+function Damlalar(p: { dolu: number; renk: string }) {
+  return (
+    <View style={{ flexDirection: "row", gap: 2, marginTop: 10 }}>
+      {Array.from({ length: 8 }, (_, i) => (
+        <Ionicons key={i} name={i < p.dolu ? "water" : "water-outline"} size={13} color={i < p.dolu ? p.renk : saydam(p.renk, 0.35)} />
+      ))}
+    </View>
+  );
+}
+
+/** Son tartıların kısa çizgisi; tek kayıt varsa düz çizgi */
+function MiniCizgi(p: { degerler: number[]; renk: string }) {
+  const [gen, setGen] = useState(0);
+  const d = p.degerler.length > 1 ? p.degerler : [p.degerler[0] ?? 0, p.degerler[0] ?? 0];
+  const en = Math.min(...d), eb = Math.max(...d), ar = eb - en || 1;
+  const noktalar = gen ? d.map((v, i) => `${(i / (d.length - 1)) * gen},${4 + (1 - (v - en) / ar) * 22}`).join(" ") : "";
+  return (
+    <View style={{ height: 30, marginTop: 8 }} onLayout={(e) => setGen(e.nativeEvent.layout.width)}>
+      {gen > 0 && <Svg width={gen} height={30}><Polyline points={noktalar} fill="none" stroke={p.renk} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" /></Svg>}
     </View>
   );
 }
