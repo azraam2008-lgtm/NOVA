@@ -163,6 +163,7 @@ const C: Record<string, [string, string, string, string, string]> = {
   // ------------------------------------------------------------ gelişim
   "Son 7 gün": ["Last 7 days", "Letzte 7 Tage", "Últimos 7 días", "7 derniers jours", "آخر 7 أيام"],
   "Son 30 gün": ["Last 30 days", "Letzte 30 Tage", "Últimos 30 días", "30 derniers jours", "آخر 30 يومًا"],
+  "Kalori": ["Calories", "Kalorien", "Calorías", "Calories", "السعرات"],
   "Günlük kalori": ["Daily calories", "Tägliche Kalorien", "Calorías diarias", "Calories quotidiennes", "السعرات اليومية"],
   "Ortalama": ["Average", "Durchschnitt", "Promedio", "Moyenne", "المتوسط"],
   "Kayıt girilen gün": ["Days logged", "Erfasste Tage", "Días registrados", "Jours saisis", "الأيام المسجلة"],

@@ -68,6 +68,9 @@ class FoodItem(BaseModel):
     fiber_per_100g: Optional[float] = None
     sugar_per_100g: Optional[float] = None
     salt_per_100g: Optional[float] = None
+    # Yalnızca fotoğrafta: yiyeceğin fotoğraftaki orta noktası, 0-1 arası (x soldan sağa, y yukarıdan aşağıya)
+    x: Optional[float] = None
+    y: Optional[float] = None
 
 
 class MealAnalysis(BaseModel):
@@ -131,7 +134,8 @@ Görev: Sen deneyimli bir diyetisyensin. Fotoğraftaki öğünü analiz et.
 - confidence: 0 ile 1 arası, tahminden ne kadar emin olduğun.
 - Fotoğrafta yiyecek yoksa is_food=false yap ve items'ı boş bırak.
 - Emin değilsen uç değerlerden kaçın, makul orta bir tahmin ver.
-- Biliyorsan lif (fiber), şeker (sugar) ve tuz (salt) değerlerini de 100 gram için ver; bilmiyorsan boş bırak."""
+- Biliyorsan lif (fiber), şeker (sugar) ve tuz (salt) değerlerini de 100 gram için ver; bilmiyorsan boş bırak.
+- x ve y: her kalemin fotoğraftaki orta noktası, 0 ile 1 arası (x: soldan sağa, y: yukarıdan aşağıya). Görünmeyen kalemlerde (ör. pişirme yağı) boş bırak."""
 
 VOICE_SYSTEM = SAFETY + """
 

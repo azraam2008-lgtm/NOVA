@@ -223,15 +223,16 @@ class SahteArka implements Arka {
     await this.yaz(d); return true;
   }
   async yapayZeka(mod: string, metin: string, _b?: string, gorsel?: Gorsel): Promise<Sonuc<any>> {
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, gorsel ? 2500 : 400)); // fotoğrafta gerçek süreye yakın: tarama animasyonu görünsün
     if (mod === "label") {
       return { tamam: true, deger: { is_label: true, product_name: "Deneme bisküvi", brand: "Örnek", per_100g_protein: 7,
         per_100g_carbs: 68, per_100g_fat: 18, per_100g_kcal: 462, serving_grams: 30, notes: "Sahte yanıt" } };
     }
     if (mod === "meal" && gorsel) {
       return { tamam: true, deger: { is_food: true, assumptions: "Sahte yanıt: tabakta pilav ve tavuk varsayıldı",
-        items: [{ name: "Pirinç pilavı", grams: 180, protein_per_100g: 2.7, carbs_per_100g: 28, fat_per_100g: 3.5, confidence: 0.7 },
-                { name: "Izgara tavuk göğsü", grams: 120, protein_per_100g: 31, carbs_per_100g: 0, fat_per_100g: 3.6, confidence: 0.8 }] } };
+        items: [{ name: "Pirinç pilavı", grams: 180, protein_per_100g: 2.7, carbs_per_100g: 28, fat_per_100g: 3.5, confidence: 0.7, x: 0.3, y: 0.3 },
+                { name: "Izgara tavuk göğsü", grams: 120, protein_per_100g: 31, carbs_per_100g: 0, fat_per_100g: 3.6, confidence: 0.8, x: 0.55, y: 0.6 },
+                { name: "Zeytinyağı", grams: 5, protein_per_100g: 0, carbs_per_100g: 0, fat_per_100g: 100, confidence: 0.5 }] } };
     }
     if (mod === "voice") {
       return { tamam: true, deger: { is_food: true, assumptions: "Sahte yanıt",
