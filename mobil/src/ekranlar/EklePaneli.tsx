@@ -13,6 +13,7 @@ import { arka, type SiteYemek, type YemekTuru } from "../veri";
 import { barkodAra, etikettenSite, fotografAl, siteYemegi, yereldenSite } from "../disari";
 import { CamKart, Cip, Dugme, Girdi, Hata, R, Yazi, hataMetni, temali } from "../bilesenler";
 import { Amblem } from "../amblem";
+import { TaramaPerdesi, YiyecekEtiketi } from "../tarama";
 import { EN_UZUN_SN, useSesKaydi } from "../ses";
 
 type Kip = "menu" | "ara" | "barkod" | "fotograf" | "anlat" | "kayitli" | "tarif";
@@ -362,13 +363,20 @@ export function EklePaneli(p: {
       </View>
     )}
     {foto && (
-      <View style={[s.fotoKap, tahmin && { height: 340 }]}>
+      <View style={[s.fotoKap, { height: 320 }]}>
         <Image source={{ uri: foto }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        {tahmin && <View style={s.camYeri}>{camOzet}</View>}
+        {/* Hesaplanırken fotoğraf taranıyormuş gibi; sonuçta her yiyeceğin etiketi fotoğrafın üstünde */}
+        {bekle && !tahmin && <TaramaPerdesi />}
+        {tahmin && (
+          <View style={s.etiketler} pointerEvents="none">
+            {tahmin.map((it, i) => <YiyecekEtiketi key={i} testID={`etiket-${i}`} ad={it.ad} kcal={tahminKayitlari[i].Kalori} gecikme={120 * i} />)}
+          </View>
+        )}
       </View>
     )}
+    {tahmin && foto && <View style={{ marginTop: 12 }}>{camOzet}</View>}
     {!foto && <Yazi tur="soluk" s={{ marginTop: 10 }}>{t("Tabağın tamamı görünsün; yanında çatal ya da bardak varsa Nova porsiyonu daha iyi tahmin eder.")}</Yazi>}
-    {yukleniyor}
+    {!foto && yukleniyor}
     <Hata metin={hata} />
     {tahminGorunumu}
   </>;
@@ -540,6 +548,7 @@ const s = temali(() => StyleSheet.create({
   foto: { width: "100%", height: 200, borderRadius: 16, marginTop: 12 },
   fotoKap: { width: "100%", height: 220, borderRadius: 22, marginTop: 12, overflow: "hidden", backgroundColor: R.girdi },
   camYeri: { position: "absolute", left: 12, right: 12, bottom: 12 },
+  etiketler: { position: "absolute", left: 12, right: 12, bottom: 14, flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
   camKutu: { flex: 1, alignItems: "center", paddingVertical: 10, paddingHorizontal: 4, borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", backgroundColor: "rgba(255,255,255,0.08)" },
   camEtiket: { color: "rgba(255,255,255,0.85)", fontSize: 11, marginBottom: 4 },
   camDeger: { color: "#fff", fontSize: 15, fontWeight: "700" },

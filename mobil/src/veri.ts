@@ -223,7 +223,7 @@ class SahteArka implements Arka {
     await this.yaz(d); return true;
   }
   async yapayZeka(mod: string, metin: string, _b?: string, gorsel?: Gorsel): Promise<Sonuc<any>> {
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, gorsel ? 2500 : 400)); // fotoğrafta gerçek süreye yakın: tarama animasyonu görünsün
     if (mod === "label") {
       return { tamam: true, deger: { is_label: true, product_name: "Deneme bisküvi", brand: "Örnek", per_100g_protein: 7,
         per_100g_carbs: 68, per_100g_fat: 18, per_100g_kcal: 462, serving_grams: 30, notes: "Sahte yanıt" } };

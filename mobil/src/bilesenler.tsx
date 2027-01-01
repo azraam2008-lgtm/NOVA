@@ -18,7 +18,7 @@ function paletKur(ad: string) {
     zemin: x.zemin,
     kart: x.kart,
     // Buzlu cam kartın zemini: aynı renk, daha saydam; arkadaki tema fotoğrafı bulanık görünür
-    cam: opak(x.kart, x.acik ? 0.62 : 0.5),
+    cam: opak(x.kart, x.acik ? 0.8 : 0.66), // okunurluk için daha dolu; tema fotoğrafı kenarlarda ve arkada görünür
     camKenar: x.acik ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.16)",
     // Öğün satırlarındaki harf kutuları (sırasıyla kahvaltı, öğle, akşam, ara öğün, beşinci öğün)
     ogunRenkleri: ["#E8A33D", "#3E9C6B", "#4C6FA8", "#A0567A", "#5A8F9C"],

@@ -1,6 +1,8 @@
 // Gelisim.tsx - "Gelişim" sekmesi: kalori grafiği, kilo takibi, makro ortalamaları
 import React, { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import Svg, { Defs, Line, Pattern, Rect } from "react-native-svg";
+import { saydam } from "../tema";
 import { aktifDil, t } from "../dil";
 import { bugunMetni, gunToplami, type Veri } from "../hesap";
 import { Cip, Cubuk, Dugme, Girdi, Kart, R, SayfaBasligi, Yazi, temali } from "../bilesenler";
@@ -22,8 +24,13 @@ export function GelisimSayfasi(p: { veri: Veri; hedef: number; guncelle: (f: (v:
   const liste = gunler(donem).map((g) => ({ g, ...gunToplami(p.veri.gunluk_kayitlar, g) }));
   const dolu = liste.filter((x) => x.kalori > 0);
   const ort = (f: (x: (typeof liste)[0]) => number) => (dolu.length ? dolu.reduce((a, x) => a + f(x), 0) / dolu.length : 0);
-  const enYuksek = Math.max(p.hedef * 1.25, ...liste.map((x) => x.kalori));
-  const hedefAlti = dolu.filter((x) => x.kalori <= p.hedef).length;
+  const [seciliGun, setSeciliGun] = useState(bugunMetni());
+  const secili = liste.find((x) => x.g === seciliGun) ?? liste[liste.length - 1];
+  // Hareket ortalaması: yalnızca değer girilmiş günler
+  const aktOrt = (alan: "adim" | "su") => {
+    const d = liste.map((x) => Number(p.veri.aktivite_loglari?.[x.g]?.[alan] ?? 0)).filter((v) => v > 0);
+    return d.length ? d.reduce((a, v) => a + v, 0) / d.length : 0;
+  };
 
   const kiloGecmisi = [...((pr.kilo_gecmisi as { tarih: string; kilo: number }[]) ?? [])].sort((a, b) => a.tarih.localeCompare(b.tarih));
   const kaydet = async () => {
@@ -39,7 +46,7 @@ export function GelisimSayfasi(p: { veri: Veri; hedef: number; guncelle: (f: (v:
   const ilkKilo = kiloGecmisi[0]?.kilo ?? Number(pr.mevcut_kilo);
   const fark = Number(pr.mevcut_kilo) - ilkKilo;
   const hedefeKalan = Number(pr.mevcut_kilo) - Number(pr.hedef_kilo);
-  const gunAdi = (g: string) => new Intl.DateTimeFormat(aktifDil(), donem === 7 ? { weekday: "narrow" } : { day: "numeric" }).format(new Date(g + "T12:00:00"));
+  const gunAdi = (g: string) => new Intl.DateTimeFormat(aktifDil(), donem === 7 ? { weekday: "short" } : { day: "numeric" }).format(new Date(g + "T12:00:00"));
 
   return (
     <View testID="sayfa-gelisim">
@@ -49,24 +56,56 @@ export function GelisimSayfasi(p: { veri: Veri; hedef: number; guncelle: (f: (v:
       </View>
 
       <Kart testID="kalori-grafigi">
-        <Yazi s={{ fontWeight: "700", fontSize: 17, marginBottom: 4 }}>{t("Günlük kalori")}</Yazi>
-        <Yazi tur="soluk" s={{ marginBottom: 14 }}>{t("Ortalama")}: {Math.round(ort((x) => x.kalori))} kcal · {t("Hedef")}: {Math.round(p.hedef)} kcal</Yazi>
-        <View style={s.grafik}>
-          <View style={[s.hedefCizgisi, { bottom: `${(p.hedef / enYuksek) * 100}%` }]} />
-          {liste.map((x) => (
-            <View key={x.g} style={s.sutunKutu}>
-              <View style={s.sutunAlan}>
-                <View style={[s.sutun, { height: `${(x.kalori / enYuksek) * 100}%`, backgroundColor: x.kalori > p.hedef ? R.yag : R.murekkep }]} />
-              </View>
-              {(donem === 7 || Number(x.g.slice(8)) % 5 === 1) && <Yazi tur="soluk" s={s.gunYazi}>{gunAdi(x.g)}</Yazi>}
-            </View>
-          ))}
+        {/* Üstte seçili günün kalorisi büyük; çubuğa dokununca o gün seçilir */}
+        <Yazi tur="soluk">{t("Kalori")} · {new Intl.DateTimeFormat(aktifDil(), { weekday: "long", day: "numeric", month: "long" }).format(new Date(secili.g + "T12:00:00"))}</Yazi>
+        <View style={[s.satir, { alignItems: "flex-end", marginTop: 6, marginBottom: 16 }]}>
+          <Yazi s={s.buyukSayi}>{Math.round(secili.kalori)}<Yazi s={s.birim}> kcal</Yazi></Yazi>
+          <Yazi tur="soluk" s={{ marginBottom: 8 }}>{t("Hedef")}: <Yazi s={{ fontWeight: "700" }}>{Math.round(p.hedef)}</Yazi> kcal</Yazi>
         </View>
-        <View style={[s.satir, { marginTop: 12 }]}>
-          <Yazi tur="soluk">{t("Kayıt girilen gün")}: {dolu.length}/{donem}</Yazi>
-          <Yazi tur="soluk">{t("Hedefin altında")}: {hedefAlti}</Yazi>
+        <View style={[s.grafik, donem === 30 && { gap: 2 }]}>
+          {liste.map((x, i) => {
+            const oran = p.hedef > 0 ? x.kalori / p.hedef : 0;
+            const sec = x.g === secili.g;
+            return (
+              <Pressable key={x.g} testID={`sutun-${i}`} style={s.sutunKutu} onPress={() => setSeciliGun(x.g)}
+                accessibilityRole="button" accessibilityLabel={`${gunAdi(x.g)}: ${Math.round(x.kalori)} kcal`}>
+                {donem === 7 && <Yazi s={[s.yuzde, sec && { color: R.murekkep, fontWeight: "800" }]}>{x.kalori > 0 ? `${Math.round(oran * 100)}%` : ""}</Yazi>}
+                <View style={s.sutunAlan}>
+                  {/* Hedef izi: çizgili arka çubuk (hedefin tamamı) */}
+                  <View style={[s.iz, { height: `${(1 / UST) * 100}%` }]}>
+                    <Svg width="100%" height="100%">
+                      <Defs>
+                        <Pattern id={`cizgi${i}`} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                          <Line x1={0} y1={0} x2={0} y2={6} stroke={saydam(R.murekkep.startsWith("#") ? R.murekkep : "#ffffff", 0.22)} strokeWidth={2} />
+                        </Pattern>
+                      </Defs>
+                      <Rect width="100%" height="100%" fill={`url(#cizgi${i})`} />
+                    </Svg>
+                  </View>
+                  <View style={[s.sutun, { height: `${(Math.min(oran, UST) / UST) * 100}%`,
+                    backgroundColor: sec ? R.protein : saydam(R.protein, 0.5) }]} />
+                </View>
+                {(donem === 7 || Number(x.g.slice(8)) % 5 === 1) && <Yazi tur="soluk" s={[s.gunYazi, sec && { color: R.murekkep, fontWeight: "700" }]}>{gunAdi(x.g)}</Yazi>}
+              </Pressable>
+            );
+          })}
         </View>
       </Kart>
+
+      {/* Dört küçük kutu: dönemin ortalamaları */}
+      <View style={s.kutular}>
+        {([
+          ["Ortalama", `${Math.round(ort((x) => x.kalori))}`, "kcal"],
+          ["Adım", `${Math.round(aktOrt("adim")).toLocaleString(aktifDil())}`, ""],
+          ["Su", aktOrt("su").toFixed(1), "L"],
+          ["Kayıt girilen gün", `${dolu.length}`, `/ ${donem}`],
+        ] as [string, string, string][]).map(([ad, deger, birim]) => (
+          <Kart key={ad} s={s.kutu}>
+            <Yazi tur="soluk" s={{ fontSize: 13 }}>{t(ad)}</Yazi>
+            <Yazi s={s.kutuSayi}>{deger}<Yazi tur="soluk" s={{ fontSize: 13 }}> {birim}</Yazi></Yazi>
+          </Kart>
+        ))}
+      </View>
 
       <Kart testID="kilo-karti">
         <Yazi s={{ fontWeight: "700", fontSize: 17, marginBottom: 10 }}>{t("Kilo")}</Yazi>
@@ -108,14 +147,22 @@ export function GelisimSayfasi(p: { veri: Veri; hedef: number; guncelle: (f: (v:
   );
 }
 
+const UST = 1.2; // grafiğin tepesi hedefin %120'si
+
 const s = temali(() => StyleSheet.create({
   satir: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  grafik: { height: 150, flexDirection: "row", alignItems: "flex-end", gap: 3, position: "relative" },
-  hedefCizgisi: { position: "absolute", left: 0, right: 0, borderTopWidth: 1, borderStyle: "dashed", borderTopColor: R.su },
+  grafik: { height: 200, flexDirection: "row", alignItems: "flex-end", gap: 8 },
   sutunKutu: { flex: 1, height: "100%", alignItems: "center" },
-  sutunAlan: { flex: 1, width: "100%", justifyContent: "flex-end" },
-  sutun: { width: "100%", borderRadius: 4, minHeight: 2 },
-  gunYazi: { fontSize: 10, marginTop: 4 },
+  sutunAlan: { flex: 1, width: "100%", justifyContent: "flex-end", alignItems: "center" },
+  iz: { position: "absolute", bottom: 0, width: "100%", borderRadius: 10, overflow: "hidden" },
+  sutun: { width: "62%", borderRadius: 10, minHeight: 3 },
+  yuzde: { fontSize: 11, color: R.soluk, marginBottom: 4, fontWeight: "600" },
+  gunYazi: { fontSize: 11, marginTop: 6 },  // kısa gün adı
+  buyukSayi: { fontSize: 44, lineHeight: 52, fontWeight: "800", letterSpacing: -1 },
+  birim: { fontSize: 16, fontWeight: "600", color: R.soluk },
+  kutular: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 14 },
+  kutu: { width: "48%", flexGrow: 1, marginBottom: 0 },
+  kutuSayi: { fontSize: 24, fontWeight: "800", marginTop: 4 },
   sayi: { fontWeight: "700", fontSize: 18, marginTop: 2 },
   kalem: { marginTop: 10, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: R.cizgi },
 }));
