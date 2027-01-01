@@ -230,8 +230,9 @@ class SahteArka implements Arka {
     }
     if (mod === "meal" && gorsel) {
       return { tamam: true, deger: { is_food: true, assumptions: "Sahte yanıt: tabakta pilav ve tavuk varsayıldı",
-        items: [{ name: "Pirinç pilavı", grams: 180, protein_per_100g: 2.7, carbs_per_100g: 28, fat_per_100g: 3.5, confidence: 0.7 },
-                { name: "Izgara tavuk göğsü", grams: 120, protein_per_100g: 31, carbs_per_100g: 0, fat_per_100g: 3.6, confidence: 0.8 }] } };
+        items: [{ name: "Pirinç pilavı", grams: 180, protein_per_100g: 2.7, carbs_per_100g: 28, fat_per_100g: 3.5, confidence: 0.7, x: 0.3, y: 0.3 },
+                { name: "Izgara tavuk göğsü", grams: 120, protein_per_100g: 31, carbs_per_100g: 0, fat_per_100g: 3.6, confidence: 0.8, x: 0.55, y: 0.6 },
+                { name: "Zeytinyağı", grams: 5, protein_per_100g: 0, carbs_per_100g: 0, fat_per_100g: 100, confidence: 0.5 }] } };
     }
     if (mod === "voice") {
       return { tamam: true, deger: { is_food: true, assumptions: "Sahte yanıt",

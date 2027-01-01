@@ -17,7 +17,7 @@ import { TaramaPerdesi, YiyecekEtiketi } from "../tarama";
 import { EN_UZUN_SN, useSesKaydi } from "../ses";
 
 type Kip = "menu" | "ara" | "barkod" | "fotograf" | "anlat" | "kayitli" | "tarif";
-type Tahmin = { ad: string; gram: string; p: number; k: number; y: number; ekstra?: Record<string, number> };
+type Tahmin = { ad: string; gram: string; p: number; k: number; y: number; ekstra?: Record<string, number>; konum?: { x: number; y: number } };
 
 export function varsayilanOgun(p: Profil, saat = new Date().getHours()): string {
   const l = ogunler(p);
@@ -64,6 +64,12 @@ export function EklePaneli(p: {
   const [tahmin, setTahmin] = useState<Tahmin[] | null>(null);
   const [varsayim, setVarsayim] = useState("");
   const [foto, setFoto] = useState<string | null>(null);
+  const [fotoBoyut, setFotoBoyut] = useState<{ w: number; h: number } | null>(null);
+  const [fotoAlan, setFotoAlan] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    setFotoBoyut(null);
+    if (foto) Image.getSize(foto, (w, h) => setFotoBoyut({ w, h }), () => {});
+  }, [foto]);
   const [bekle, setBekle] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
   const [kayitli, setKayitli] = useState<Record<YemekTuru, SiteYemek[]>>({ favori: [], kendi: [] });
@@ -158,6 +164,8 @@ export function EklePaneli(p: {
       p: Number(it.protein_per_100g) || 0, k: Number(it.carbs_per_100g) || 0, y: Number(it.fat_per_100g) || 0,
       ekstra: Object.fromEntries(([["Lif (g)", it.fiber_per_100g], ["Şeker (g)", it.sugar_per_100g], ["Tuz (g)", it.salt_per_100g]] as [string, any][])
         .filter(([, d]) => d != null && Number.isFinite(Number(d))).map(([a, d]) => [a, Number(d)])),
+      // Fotoğraftaki yeri (0-1); yapay zeka vermediyse etiket alttaki sıraya gider
+      konum: [it.x, it.y].every((d) => d != null && Number(d) >= 0 && Number(d) <= 1) ? { x: Number(it.x), y: Number(it.y) } : undefined,
     })));
   };
   const anlat = async () => {
@@ -363,15 +371,35 @@ export function EklePaneli(p: {
       </View>
     )}
     {foto && (
-      <View style={[s.fotoKap, { height: 320 }]}>
+      <View style={[s.fotoKap, { height: 320 }]} onLayout={(e) => setFotoAlan({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         <Image source={{ uri: foto }} style={StyleSheet.absoluteFill} resizeMode="cover" />
         {/* Hesaplanırken fotoğraf taranıyormuş gibi; sonuçta her yiyeceğin etiketi fotoğrafın üstünde */}
         {bekle && !tahmin && <TaramaPerdesi />}
-        {tahmin && (
-          <View style={s.etiketler} pointerEvents="none">
-            {tahmin.map((it, i) => <YiyecekEtiketi key={i} testID={`etiket-${i}`} ad={it.ad} kcal={tahminKayitlari[i].Kalori} gecikme={120 * i} />)}
-          </View>
-        )}
+        {tahmin && fotoAlan.w > 0 && (() => {
+          // Fotoğraf "cover" ile sığdırıldığı için yapay zekanın 0-1 konumunu kutudaki piksele çevir
+          const { w, h } = fotoAlan;
+          const olcek = fotoBoyut ? Math.max(w / fotoBoyut.w, h / fotoBoyut.h) : 1;
+          const gw = fotoBoyut ? fotoBoyut.w * olcek : w, gh = fotoBoyut ? fotoBoyut.h * olcek : h;
+          const ETIKET = 170;
+          const yerli = tahmin.map((it, i) => ({ it, i })).filter((x) => x.it.konum);
+          const yersiz = tahmin.map((it, i) => ({ it, i })).filter((x) => !x.it.konum);
+          return <>
+            {yerli.map(({ it, i }) => {
+              const px = (w - gw) / 2 + it.konum!.x * gw, py = (h - gh) / 2 + it.konum!.y * gh;
+              return (
+                <View key={i} pointerEvents="none" style={{ position: "absolute", width: ETIKET, alignItems: "center",
+                  left: Math.min(Math.max(6, px - ETIKET / 2), w - ETIKET - 6), top: Math.min(Math.max(8, py - 24), h - 60) }}>
+                  <YiyecekEtiketi testID={`etiket-${i}`} ad={it.ad} kcal={tahminKayitlari[i].Kalori} gecikme={120 * i} />
+                </View>
+              );
+            })}
+            {yersiz.length > 0 && (
+              <View style={s.etiketler} pointerEvents="none">
+                {yersiz.map(({ it, i }) => <YiyecekEtiketi key={i} testID={`etiket-${i}`} ad={it.ad} kcal={tahminKayitlari[i].Kalori} gecikme={120 * i} />)}
+              </View>
+            )}
+          </>;
+        })()}
       </View>
     )}
     {tahmin && foto && <View style={{ marginTop: 12 }}>{camOzet}</View>}
