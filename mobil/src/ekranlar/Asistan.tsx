@@ -7,6 +7,7 @@ import { t } from "../dil";
 import { arka } from "../veri";
 import { kacamakMi } from "../denge";
 import { Dugme, Girdi, R, Yazi, hataMetni, temali } from "../bilesenler";
+import { Amblem } from "../amblem";
 
 type Mesaj = { kim: "ben" | "nova"; metin: string; denge?: boolean };
 
@@ -40,7 +41,7 @@ export function AsistanBalonu(p: { baglam: string; altBosluk: number; dengeAc?: 
       <Pressable testID="asistan-balonu" accessibilityRole="button" accessibilityLabel={t("Asistanı aç")}
         onPress={() => setAcik(true)}
         style={({ pressed }) => [s.balon, { bottom: p.altBosluk + ic.bottom }, pressed && { transform: [{ scale: 0.95 }] }]}>
-        <Text style={s.balonYazi}>N</Text>
+        <Amblem boyut={58} />
       </Pressable>
 
       <Modal visible={acik} animationType="slide" transparent onRequestClose={() => setAcik(false)}>
@@ -48,7 +49,7 @@ export function AsistanBalonu(p: { baglam: string; altBosluk: number; dengeAc?: 
           <Pressable style={{ flex: 0.12 }} onPress={() => setAcik(false)} />
           <View style={[s.panel, { paddingBottom: ic.bottom + 12 }]} testID="asistan-paneli">
             <View style={s.ust}>
-              <View style={s.mini}><Text style={[s.balonYazi, { fontSize: 16 }]}>N</Text></View>
+              <Amblem boyut={34} s={{ marginRight: 10 }} />
               <Yazi tur="baslik" s={{ fontSize: 20, flex: 1 }}>{t("Nova'ya sor")}</Yazi>
               <Dugme tur="yalin" yazi={t("Kapat")} bas={() => setAcik(false)} s={{ minHeight: 36 }} />
             </View>
@@ -61,7 +62,7 @@ export function AsistanBalonu(p: { baglam: string; altBosluk: number; dengeAc?: 
                     bas={() => { setAcik(false); p.dengeAc!(); }} s={{ marginTop: 10, minHeight: 40 }} />}
                 </View>
               ))}
-              {bekle && <Yazi tur="soluk">{t("Nova yazıyor...")}</Yazi>}
+              {bekle && <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><Amblem boyut={30} kip="bekle" /><Yazi tur="soluk">{t("Nova yazıyor...")}</Yazi></View>}
             </ScrollView>
             <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
               <View style={{ flex: 1 }}>
@@ -78,12 +79,10 @@ export function AsistanBalonu(p: { baglam: string; altBosluk: number; dengeAc?: 
 
 const s = temali(() => StyleSheet.create({
   balon: {
-    position: "absolute", right: 18, width: 58, height: 58, borderRadius: 29, backgroundColor: R.murekkep,
-    alignItems: "center", justifyContent: "center",
+    position: "absolute", right: 18, width: 58, height: 58, borderRadius: 13,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.35)",
     shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8,
   },
-  balonYazi: { color: R.zemin, fontSize: 24, fontWeight: "300", letterSpacing: 1 },
-  mini: { width: 34, height: 34, borderRadius: 17, backgroundColor: R.murekkep, alignItems: "center", justifyContent: "center", marginRight: 10 },
   panel: { flex: 1, backgroundColor: R.panel, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingTop: 16 },
   ust: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
   mesaj: { borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 8, maxWidth: "88%" },

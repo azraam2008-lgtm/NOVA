@@ -136,6 +136,8 @@ const C: Record<string, [string, string, string, string, string]> = {
   "Bir şey sor...": ["Ask something...", "Frag etwas...", "Pregunta algo...", "Pose une question...", "اسأل شيئًا..."],
   "Gönder": ["Send", "Senden", "Enviar", "Envoyer", "إرسال"],
   "Beslenme ve antrenman soruların için. Genel bilgi verir, tıbbi tavsiye değildir.": ["For your nutrition and training questions. General information, not medical advice.", "Für deine Fragen zu Ernährung und Training. Allgemeine Infos, keine medizinische Beratung.", "Para tus dudas de nutrición y entrenamiento. Información general, no consejo médico.", "Pour tes questions de nutrition et d'entraînement. Informations générales, pas un avis médical.", "لأسئلتك عن التغذية والتمارين. معلومات عامة وليست نصيحة طبية."],
+  "Bağlantı yok": ["No connection", "Keine Verbindung", "Sin conexión", "Pas de connexion", "لا يوجد اتصال"],
+  "Kayıt eklemek ve yapay zekâ için internet gerekiyor.": ["You need the internet to add entries and use the AI.", "Zum Eintragen und für die KI brauchst du Internet.", "Necesitas internet para añadir registros y usar la IA.", "Il faut Internet pour ajouter des entrées et utiliser l'IA.", "تحتاج إلى الإنترنت لإضافة السجلات واستخدام الذكاء الاصطناعي."],
   "Nova yazıyor...": ["Nova is typing...", "Nova schreibt...", "Nova está escribiendo...", "Nova écrit...", "Nova تكتب..."],
   "Asistanı aç": ["Open assistant", "Assistent öffnen", "Abrir asistente", "Ouvrir l'assistant", "افتح المساعد"],
 

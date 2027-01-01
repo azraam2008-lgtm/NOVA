@@ -12,6 +12,7 @@ import { sadelestir, yemekAra } from "../yemekler";
 import { arka, type SiteYemek, type YemekTuru } from "../veri";
 import { barkodAra, etikettenSite, fotografAl, siteYemegi, yereldenSite } from "../disari";
 import { CamKart, Cip, Dugme, Girdi, Hata, R, Yazi, hataMetni, temali } from "../bilesenler";
+import { Amblem } from "../amblem";
 import { EN_UZUN_SN, useSesKaydi } from "../ses";
 
 type Kip = "menu" | "ara" | "barkod" | "fotograf" | "anlat" | "kayitli" | "tarif";
@@ -277,8 +278,8 @@ export function EklePaneli(p: {
   })();
 
   const yukleniyor = bekle && !tahmin && (
-    <View style={{ flexDirection: "row", gap: 8, marginVertical: 10, alignItems: "center" }}>
-      <ActivityIndicator color={R.murekkep} /><Yazi tur="soluk">{t("Nova hesaplıyor...")}</Yazi>
+    <View style={{ flexDirection: "row", gap: 12, marginVertical: 10, alignItems: "center" }}>
+      <Amblem boyut={40} kip="bekle" /><Yazi tur="soluk">{t("Nova hesaplıyor...")}</Yazi>
     </View>
   );
 
